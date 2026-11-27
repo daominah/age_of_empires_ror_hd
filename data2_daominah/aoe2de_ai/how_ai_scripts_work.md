@@ -366,7 +366,7 @@ Read from both files:
 | Question              | v0.10f                            | v1.2c                                                                                      |
 |-----------------------|-----------------------------------|--------------------------------------------------------------------------------------------|
 | Size                  | 115,901 lines, about 9,700 rules  | 124,263 lines, about 9,000 rules                                                           |
-| Incas                 | 🔴 Never mentions the Settlement  | 🟢 Counts and uses Settlements (104 mentions), untested in game                            |
+| Incas                 | 🔴 Never mentions the Settlement  | 🟢 Counts and uses Settlements (104 mentions), plays Incas in games                        |
 | Civs checked by name  | 45                                | 52: adds Jurchens, Khitans, Shu, Wei, Wu, Mapuche, Muisca, Tupi, Danes, Saxons, Varangians |
 | Build orders          | About 30                          | 16, all named for Arabia (like "ff-arabia-scout-full-2stable"), plus "generic"             |
 | Jumps to exact rules  | 3,236                             | 3,152                                                                                      |
@@ -713,7 +713,8 @@ File sizes and rule counts are in "Where AI files are".
   its other units walk around looking for a gap, even when the wall is complete
   (see "How each AI handles Palisade walls"). Same in v1.2c.
 - **Only small value changes are safe to edit** (see "Immortal").
-- **Replaced by v1.2c on the forum**, which should fix the Incas and adds most of the new civs
+- **Replaced by v1.2c on the forum**, which fixes the Incas (seen in games)
+  and adds most of the new civs
   (see "Immortal v1.2c vs v0.10f").
 
 **Immortal v1.2c**, a work in progress:
