@@ -6,7 +6,8 @@ How three Age of Empires II: Definitive Edition AI scripts work, side by side:
 - **Immortal**, a mod AI by TheMaximalBeing.
 - **Rehoboam**, a mod AI by ThNightPanda.
 
-Both mod AIs can be installed from the game's Browse Mods.
+Both mod AIs can be installed from the game's Browse Mods;
+Immortal's newer v1.2c is a forum attachment only.
 
 Every fact here was read from the game files and the AI scripts themselves;
 forum posts were only hints.
@@ -272,6 +273,22 @@ Before the population gap rules above can fire, all of these must hold
 - **Its army is rated far behind**, on its own scale from -3 to +4:
   the lowest step, -3, for itself and for its team.
 
+### Built-in Extreme AI limitations and bugs
+
+- **Changes with every game patch**: findings hold only for the game build
+  in "Game and AI versions".
+- **Predictable army**: it mostly counters what the enemy fields
+  (see "Army composition and counters").
+- **Kites worse when winning** (see "Difficulty levels").
+- **Relies on the engine** for gathering, placement and attacks: generic choices.
+- **Poor Castle placement** (seen in games):
+  its Castles often end up useless at the back of its base.
+  The script mostly leaves the spot to the engine,
+  placing around its own base with `sn-placement-zone-size`
+  (`Promisory\buildings.per:10367-10442`, `buildings.per:11510`),
+  and only one rule asks for a forward Castle (`buildings.per:10419`).
+  Immortal, which places Castles with its own code, puts them in much better spots.
+
 ## Lobby Handicap Setting
 
 The lobby handicap is a game setting per player, separate from any AI script.
@@ -325,7 +342,7 @@ So at 110% on the Extreme AI's slot, against a human at 100%:
 - **Immortal gets the same boosts on its slot**, but has no handicap checks at all,
   so its play does not change.
 
-## Immortal
+## Immortal AI
 
 - **Compiled from C++ by the author's own compiler, source not shared.**
   The author on the forum thread, 2022-01-20:
@@ -339,6 +356,8 @@ So at 110% on the Extreme AI's slot, against a human at 100%:
     and return-address goals like `___ra1___`.
   - 3,236 jumps to exact rule numbers (the built-in AI has 21):
     inserting or deleting a rule shifts every target after it.
+    Rules appended after the last one are safe:
+    no jump targets a rule past it, and the last rule always runs.
 - **Mostly bypasses the engine**:
   - Sets the engine's civilian gatherer percentage to 0
     and assigns each villager itself.
@@ -347,13 +366,35 @@ So at 110% on the Extreme AI's slot, against a human at 100%:
   - Places Farms, camps, towers and Castles with its own code.
 - **Ignores the difficulty setting**: no difficulty checks,
   never weakens itself, no cheats. It always plays at full strength.
-- **About 30 named build orders**,
+- **28 named build orders** in v0.10f,
   for example "FF->Scout->Skirm" (fast Feudal, scouts, then skirmishers)
   or "FC->Knight" (fast Castle into knights).
   It picks one with random weights per civ and announces it in chat.
 - **Uses spare strategic number slots as memory**:
   unit counts every loop, the chosen strategy,
   shared with allies along with "change strategy" chat messages.
+
+### Immortal v0.10f limitations and bugs
+
+- **Cannot play Incas** since the Settlement patch (seen in games):
+  Incas now drop food, wood and gold at a Settlement
+  instead of a Mill and camps (block `INCAN-CIV`, `Promisory\customConstants.per:3759-3813`),
+  but Immortal never mentions the Settlement.
+  It keeps trying to build Lumber Camps, Mining Camps and Mills, which Incas cannot build,
+  so its economy gets stuck.
+- **Does not know the civs released after May 2024**: it plays them with only its generic logic.
+  They are Jurchens, Khitans, Shu, Wei, Wu, Mapuche, Muisca and Tupi;
+  a Full Random AI can land on any of them that the game offers.
+  Romans, from the Return of Rome DLC (2023), are covered:
+  14 Roman checks, plus the Centurion and Legionary.
+- **Stuck against walls** (seen in games): only its siege attacks walls,
+  its other units walk around looking for a gap, even when the wall is complete
+  (see "How each AI handles Palisade walls"). Same in v1.2c.
+- **Only small value changes, or new rules appended at the end, are safe**:
+  its rule jumps are hard-coded.
+- **Replaced by v1.2c on the forum**, which fixes the Incas (seen in games)
+  and adds most of the new civs
+  (see "Immortal v1.2c vs v0.10f").
 
 ### Immortal v1.2c vs v0.10f
 
@@ -368,7 +409,7 @@ Read from both files:
 | Size                  | 115,901 lines, about 9,700 rules  | 124,263 lines, about 9,000 rules                                                           |
 | Incas                 | 🔴 Never mentions the Settlement  | 🟢 Counts and uses Settlements (104 mentions), plays Incas in games                        |
 | Civs checked by name  | 45                                | 52: adds Jurchens, Khitans, Shu, Wei, Wu, Mapuche, Muisca, Tupi, Danes, Saxons, Varangians |
-| Build orders          | About 30                          | 16, all named for Arabia (like "ff-arabia-scout-full-2stable"), plus "generic"             |
+| Build orders          | 28                                | 15, all named for Arabia (like "ff-arabia-scout-full-2stable"), plus "generic"             |
 | Jumps to exact rules  | 3,236                             | 3,152                                                                                      |
 | Difficulty and cheats | None                              | None                                                                                       |
 | Engine turned off     | Villager gathering, attack groups | Same                                                                                       |
@@ -376,13 +417,43 @@ Read from both files:
 | Economy and buildings | Own code                          | Rewritten: new Mill, Farm, drop-off and build order code                                   |
 | Walls                 | No wall lines                     | Same                                                                                       |
 
+- **Build orders dropped in v1.2c**: the Men-at-Arms, Tower, Trash and Water openings,
+  Fast Castle into Archers, Militia rush or Scout-Monk rush, and both Fast Imperial ones.
+  New: a Militia rush into Scouts, and Scouts into the unique unit.
+  Knights, Camels and Scouts now come in 1-Stable and 2-Stable variants.
 - **Khitans are checked by name, but the author says they are not supported yet.**
 - **The author reports much better late-game performance** in 4v4 than the old version.
 - **The rewritten economy code matches the reported Mill bug**:
   the Mill placement and Farm functions are all new in v1.2c.
 - **On walls, the author wrote in 2023**: "Yeah it's difficult for AIs to deal with walls properly."
 
-## Rehoboam
+### Immortal v1.2c limitations and bugs
+
+A work in progress.
+
+- **Early bugs reported on the forum**: one or two Mills built per Farm,
+  and Britons on Arena never building a University.
+- **Khitans not supported yet**, by the author's post of 2026-11-04.
+- **Fewer, Arabia-named build orders** (see "Immortal v1.2c vs v0.10f").
+- **Not in Browse Mods**: it is installed as a local mod
+  (see the example in [how_to_use_mod.md](../aoe2de_mod/how_to_use_mod.md)).
+- **Same editing limit as v0.10f**: compiled, with 3,152 jumps to exact rule numbers;
+  new rules are safe only appended after the last rule, 9027.
+
+**Seen in games**, in 1v1 on Arabia, to report to the author on the forum thread:
+
+- **Stuck at a full wall**: in Feudal Age it builds a big army,
+  but has no logic to break a Palisade, Gate or House when the wall has no gap.
+  The army circles, then stacks on one spot (see "How each AI handles Palisade walls"),
+  so the bigger army only makes the stall cost more.
+  A small fix: once the army has checked around and stays stuck for a while,
+  it attacks the wall.
+- **Skirmishers attack without Spearmen**: some build orders make many Skirmishers
+  and a few Spearmen, but the Skirmishers attack alone,
+  so a few Scouts stop a big Skirmisher ball.
+  A small fix: send part of the Spearmen with the attack, and keep a few home to defend.
+
+## Rehoboam AI
 
 What its own description says (`info.json` and the file header, lines 1-15),
 not checked by play:
@@ -486,6 +557,22 @@ What the file shows:
 - **Mixes both approaches**: turns engine gathering and attack groups off in places
   for direct control, but still tunes many engine settings.
 
+### Rehoboam limitations and bugs
+
+- **Few civs and one style**: Persians or Franks in 1v1, Feudal 2 Ranges into Knights;
+  on other civs it warns "Wrong civ selected, this will lead to bugs".
+- **Boring to play against**: the same archers into Knights every game,
+  with inhuman archer micro.
+- **Weak against walls, by its own warning**: it booms and waits instead of breaking in
+  (see "How each AI handles Palisade walls").
+- **Arabia-like maps only**, with Conquest, low resources and Dark Age start.
+- **Micro needs a fast computer**: a benchmark score of 1100 or more,
+  and it warns in chat when the game lags.
+- **Full Random civ does not fit**: a script cannot pick its own civ,
+  so a random slot lands on Persians, Franks or Teutons only about 3 times in 50.
+- **Unclear what its latest update changed**: the mod upload changed on 2026-10-11,
+  but the file header still says v1.80f and 2020-2022.
+
 ## How each AI handles Palisade walls
 
 In games, the built-in Extreme AI is the most dangerous against a Palisade:
@@ -571,9 +658,11 @@ The code explains both.
   the last angle it used scores lower, so each push hits another side of your base.
 - **v1.2c is the same**: wall targeting off (rule 3674, line 65972),
   and the same building removal in its unit control.
-- **Fixing it means new rules in the middle of compiled code**,
+- **A fix can be new rules appended at the end of the script**,
   for example "when no enemy unit is reachable, attack the nearest Palisade":
-  that shifts the jumps to exact rule numbers (see "Immortal").
+  appending shifts no jump target (see "Immortal AI").
+  Not tested: its own unit control may override the new orders on its next pass,
+  since its regroup repeats the order every few seconds.
 
 **Rehoboam: booms and waits**
 
@@ -659,88 +748,24 @@ File sizes and rule counts are in "Where AI files are".
 | Question                   | Built-in Extreme AI                                                                   | Immortal v0.10f                                             | Rehoboam v1.80k                                                       |
 |----------------------------|---------------------------------------------------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------|
 | Author                     | Official, shipped with the game (written by Promiskuitiv)                             | TheMaximalBeing                                             | ThNightPanda                                                          |
-| Last changed               | 🟢 2026-10-28, changes with game patches                                              | 🟡 Compiled 2024-05-11 (author working on v1.2c in 2026)    | 🟡 Mod upload 2026-10-11                                              |
+| Last changed               | 🟢 2026-10-28, changes with game patches                                              | 🟡 Compiled 2024-05-11 (v1.2c on the forum, 2026-11-04)     | 🟡 Mod upload 2026-10-11                                              |
 | Readable source            | 🟢 Yes, hand-written, English comments                                                | 🔴 No, compiler output, source not included                 | 🟢 Yes, hand-written, comments partly Danish                          |
-| Safe to edit               | 🟢 Yes                                                                                | 🔴 Small value changes only: rule jumps are hard-coded      | 🟢 Yes                                                                |
-| Game variety               | 🟢 High: plan per civ and map, army counters yours                                    | 🟢 High: about 30 build orders, picked at random            | 🔴 Low: one 1v1 plan, played as Persians or Franks                    |
+| Safe to edit               | 🟢 Yes                                                                                | 🔴 Small value changes, or rules appended at the end        | 🟢 Yes                                                                |
+| Game variety               | 🟢 High: plan per civ and map, army counters yours                                    | 🟢 High: 28 build orders, picked at random                  | 🔴 Low: one 1v1 plan, played as Persians or Franks                    |
 | Civs                       | 🟢 All                                                                                | 🟡 All, but Incas break and post-2024 civs get generic play | 🔴 Persians or Franks (Teutons pass the check too)                    |
 | Maps                       | 🟢 All                                                                                | 🟢 All                                                      | 🟡 Arabia and similar land maps                                       |
-| Strategy choice            | 🟡 Rule tree per civ and map                                                          | 🟢 About 30 build orders, random weights per civ            | 🔴 Fixed: one plan for 1v1                                            |
+| Strategy choice            | 🟡 Rule tree per civ and map                                                          | 🟢 28 build orders, random weights per civ                  | 🔴 Fixed: one plan for 1v1                                            |
 | Villager control           | 🟡 Engine, steered by percentages                                                     | 🟢 Direct, per villager                                     | 🟡 Direct in the opening, mixed later                                 |
 | Building placement         | 🔴 Mostly the engine: Castles often useless at the back                               | 🟢 Own code for Farms, camps, towers, Castles               | 🟡 Own build-line code for the opening buildings                      |
 | Attack planning            | 🟡 Engine attack groups, targets by priority: Town Center, camps, Mill first          | 🟢 Strong: a new side each attack, like a good player       | 🟡 Moves as one archer ball; Knights follow it                        |
 | Missile dodging and kiting | 🟡 Engine settings at their best on Extreme                                           | 🟢 Own micro                                                | 🟡 Own micro: good for archers, bad for Knights                       |
-| Archer micro in play       | 🔴 Weakest: engine kiting only                                                        | 🟢 Clearly better than Extreme, close to human skill        | 🟡 Strong, but inhuman: a target per arrow, timed volleys             |
+| Archer micro in play       | 🟡 Acceptable: engine kiting only                                                     | 🟢 Clearly better than Extreme, close to human skill        | 🟡 Strong, but inhuman: a target per arrow, timed volleys             |
 | Builds walls               | 🟢 Extreme only: early Palisades near its camps, so its Town Center cannot be circled | 🔴 No wall lines                                            | 🔴 None                                                               |
 | Against your Palisades     | 🟢 Attacks the wall when there is no gap                                              | 🔴 Only siege hits walls, other units circle for a gap      | 🟡 Booms and holds attacks; no code to break in                       |
 | Lag handling               | Not checked                                                                           | Not checked                                                 | 🟢 Measures pass time, spreads heavy code, skips work when slow       |
 | Reacts to difficulty       | Yes, 6 levels                                                                         | No, always full strength                                    | Full strength on Hard and above                                       |
 | Cheats                     | 🟢 None by default; "200" in chat turns them on                                       | 🟢 None                                                     | 🟢 None by default; "201" in chat turns them on                       |
 | Claimed strength           | Not stated                                                                            | "Really powerful", plays all civs and settings              | About 1150 Elo in 1v1, even with Immortal, beats the others on Arabia |
-
-## Limitations and bugs of each AI
-
-**Built-in Extreme AI**:
-
-- **Changes with every game patch**: findings hold only for the game build
-  in "Game and AI versions".
-- **Predictable army**: it mostly counters what the enemy fields
-  (see the built-in AI's "Army composition and counters").
-- **Kites worse when winning** (see the built-in AI's "Difficulty levels").
-- **Relies on the engine** for gathering, placement and attacks: generic choices.
-- **Poor Castle placement** (seen in games):
-  its Castles often end up useless at the back of its base.
-  The script mostly leaves the spot to the engine,
-  placing around its own base with `sn-placement-zone-size`
-  (`Promisory\buildings.per:10367-10442`, `buildings.per:11510`),
-  and only one rule asks for a forward Castle (`buildings.per:10419`).
-  Immortal, which places Castles with its own code, puts them in much better spots.
-
-**Immortal v0.10f**:
-
-- **Cannot play Incas** since the Settlement patch (seen in games):
-  Incas now drop food, wood and gold at a Settlement
-  instead of a Mill and camps (block `INCAN-CIV`, `Promisory\customConstants.per:3759-3813`),
-  but Immortal never mentions the Settlement.
-  It keeps trying to build Lumber Camps, Mining Camps and Mills, which Incas cannot build,
-  so its economy gets stuck.
-- **Does not know the civs released after May 2024**: it plays them with only its generic logic.
-  They are Jurchens, Khitans, Shu, Wei, Wu, Mapuche, Muisca and Tupi;
-  a Full Random AI can land on any of them that the game offers.
-  Romans, from the Return of Rome DLC (2023), are covered:
-  14 Roman checks, plus the Centurion and Legionary.
-- **Stuck against walls** (seen in games): only its siege attacks walls,
-  its other units walk around looking for a gap, even when the wall is complete
-  (see "How each AI handles Palisade walls"). Same in v1.2c.
-- **Only small value changes are safe to edit** (see "Immortal").
-- **Replaced by v1.2c on the forum**, which fixes the Incas (seen in games)
-  and adds most of the new civs
-  (see "Immortal v1.2c vs v0.10f").
-
-**Immortal v1.2c**, a work in progress:
-
-- **Early bugs reported on the forum**: one or two Mills built per Farm,
-  and Britons on Arena never building a University.
-- **Khitans not supported yet**, by the author's post of 2026-11-04.
-- **Fewer, Arabia-named build orders** (see "Immortal v1.2c vs v0.10f").
-- **Not in Browse Mods**: it is installed by copying the files into the game's AI folder.
-- **Same editing limit as v0.10f**: compiled, with 3,152 jumps to exact rule numbers.
-
-**Rehoboam v1.80k**:
-
-- **Few civs and one style**: Persians or Franks in 1v1, Feudal 2 Ranges into Knights;
-  on other civs it warns "Wrong civ selected, this will lead to bugs" (see "Rehoboam").
-- **Boring to play against**: the same archers into Knights every game,
-  with inhuman archer micro (see "Rehoboam").
-- **Weak against walls, by its own warning**: it booms and waits instead of breaking in
-  (see "How each AI handles Palisade walls").
-- **Arabia-like maps only**, with Conquest, low resources and Dark Age start.
-- **Micro needs a fast computer**: a benchmark score of 1100 or more,
-  and it warns in chat when the game lags.
-- **Full Random civ does not fit**: a script cannot pick its own civ,
-  so a random slot lands on Persians, Franks or Teutons only about 3 times in 50.
-- **Unclear what its latest update changed**: the mod upload changed on 2026-10-11,
-  but the file header still says v1.80f and 2020-2022.
 
 ## Where to start reading Immortal's code
 
@@ -779,7 +804,7 @@ For Immortal, read in this order:
   `units.per`, `researches.per`, `tsa.per`,
   and the `ability-to-kite` and `difficulty-adjustment` rules
   in `init.per:1800-2160` for the difficulty logic.
-- **The forum thread** in "Where AI files are", for the source or the compiler name.
+- **The forum thread** in "Where AI files are", for the author's posts and the v1.2c download.
 
 ## Sources
 
