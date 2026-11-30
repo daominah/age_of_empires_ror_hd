@@ -1,4 +1,1 @@
-{"Author":"Harooooo1","CacheStatus":0,"Description":"AI created by TheMaximalBeing from aiscripters forum
-Taken from https://forums.aiscripters.com/viewtopic.php?f=8&t=4156
-Really powerful AI that can play all civs and all settings with human-like behavior.
-All rights belong to TheMaximalBeing, I only uploaded the files and nothing else. I will take it down if requested.","Title":"Immortal AI 0.10f"}
+{"Author":"local","CacheStatus":0,"Description":"Immortal AI v0.10f by TheMaximalBeing, unchanged, plus local test rules appended at the end: attack the nearest Palisade, Gate or House when the army is stuck at a full wall.","Title":"Immortal AI 0.10f AtkWall"}

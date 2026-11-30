@@ -115898,4 +115898,387 @@
 		(up-set-precise-target-point vec22)
 		(up-modify-goal loopCounter c:+ 1)
 		(up-modify-goal ptimeMilli g:= timeMilli))
+;=== BEGIN-WALL-FIX ===
+; Not by Immortal's author: a local test, appended after the script's last rule,
+; so no rule number of the original script moves.
+;
+; When its army has reached the enemy base
+; but cannot walk in (the path to the enemy Town Center is blocked,
+; or much longer than the straight line, the same limit Immortal uses for its waypoints),
+; and that lasts wf-stuck-limit seconds,
+; the army's melee units attack the nearest Palisade, Gate or House.
+; Ranged units stay under Immortal's control, to shoot back over the wall:
+; they barely hurt a wall anyway.
+; It holds off while an enemy military unit near the army is reachable,
+; so Immortal can fight it, for example Scouts attacking from outside the wall.
+; It stops as soon as a short path exists, and Immortal's own control takes over.
+;
+; Debug chat lines start with "walls test:", visible to all players.
+
+; Goals 15800 to 15849 are unused by Immortal v1.2c.
+(defconst wf-tc 15800)
+(defconst wf-tc-x 15800)
+(defconst wf-tc-y 15801)
+(defconst wf-unit 15802)
+(defconst wf-unit-x 15802)
+(defconst wf-unit-y 15803)
+(defconst wf-path-target 15804)
+(defconst wf-path-target-x 15804)
+(defconst wf-path-target-y 15805)
+(defconst wf-path 15806)
+(defconst wf-straight 15807)
+(defconst wf-ratio 15808)
+(defconst wf-now 15809)
+(defconst wf-next-check 15810)
+(defconst wf-is-tick 15811)
+(defconst wf-stuck-since 15812)
+(defconst wf-stuck-seconds 15813)
+(defconst wf-is-stuck 15814)
+(defconst wf-is-breaking 15815)
+(defconst wf-saved-focus 15816)
+(defconst wf-enemy 15817)
+(defconst wf-enemy-x 15817)
+(defconst wf-enemy-y 15818)
+(defconst wf-enemy-path 15819)
+(defconst wf-enemy-straight 15824)
+(defconst wf-enemy-ratio 15825)
+(defconst wf-is-holding 15826)
+(defconst wf-middle-index 15827)
+(defconst wf-wall-id 15828)
+(defconst wf-wall-check 15829)
+(defconst wf-wall-hp 15830)
+(defconst wf-melee-total 15831)
+; up-get-search-state writes 4 goals: local total, local last, remote total, remote last.
+(defconst wf-search-state 15820)
+(defconst wf-local-total 15820)
+(defconst wf-remote-total 15822)
+
+; Seconds stuck before attacking the wall.
+(defconst wf-stuck-limit 32)
+; Tiles from the enemy Town Center that count as "arrived".
+(defconst wf-arrive-range 32)
+; Fewer military units near the enemy base than this is not an attack.
+(defconst wf-min-army 4)
+; Tiles around the army to look for a wall piece.
+(defconst wf-wall-range 10)
+; Tiles around the army to look for an enemy military unit to fight first.
+(defconst wf-threat-range 12)
+; Units with a longer range than this, in tiles, are ranged: no wall order.
+(defconst wf-melee-range 1)
+; Walking distance over straight distance, in percent, above which the army is stuck.
+(defconst wf-max-ratio 145)
+; Seconds between two checks.
+(defconst wf-check-interval 2)
+
+(defrule
+	(true)
+	=>
+	(up-modify-goal wf-saved-focus s:= sn-focus-player)
+	(up-get-fact game-time 0 wf-now)
+	(up-modify-goal wf-is-tick c:= 0))
+
+(defrule
+	(up-compare-goal wf-now g:>= wf-next-check)
+	=>
+	(up-modify-goal wf-is-tick c:= 1)
+	(up-modify-goal wf-next-check g:= wf-now)
+	(up-modify-goal wf-next-check c:+ wf-check-interval))
+
+; Find the enemy Town Center.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	=>
+	(up-reset-filters)
+	(up-full-reset-search)
+	(up-modify-sn sn-focus-player s:= sn-target-player)
+	(up-find-remote c: town-center c: 1)
+	(up-get-search-state wf-search-state))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-remote-total c:< 1)
+	=>
+	(up-modify-goal wf-is-tick c:= 0)
+	(up-modify-goal wf-is-stuck c:= 0)
+	(up-modify-goal wf-stuck-since c:= 0)
+	(up-modify-goal wf-is-breaking c:= 0))
+
+; Find our military units near it.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	=>
+	(up-set-target-object search-remote c: 0)
+	(up-get-object-data object_data-precise-x wf-tc-x)
+	(up-get-object-data object_data-precise-y wf-tc-y)
+	(up-set-precise-target-point wf-tc)
+	(up-filter-distance c: -1 c: wf-arrive-range)
+	(up-filter-include cmdid-military actionid-ignore orderid-ignore -1)
+	(up-find-local c: class-all-units c: 40)
+	(up-get-search-state wf-search-state))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-local-total c:< wf-min-army)
+	=>
+	(up-modify-goal wf-is-tick c:= 0)
+	(up-modify-goal wf-is-stuck c:= 0)
+	(up-modify-goal wf-stuck-since c:= 0)
+	(up-modify-goal wf-is-breaking c:= 0))
+
+; Path check from the middle unit by distance to the Town Center:
+; it sits in the bulk of the army at the wall,
+; unmoved by a few reinforcements still walking in, or a few units already inside.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	=>
+	(up-clean-search search-local object_data-precise-distance search_order-descending)
+	(up-get-search-state wf-search-state)
+	(up-modify-goal wf-middle-index g:= wf-local-total)
+	(up-modify-goal wf-middle-index c:/ 2)
+	(up-set-target-object search-local g: wf-middle-index)
+	(up-get-object-data object_data-precise-x wf-unit-x)
+	(up-get-object-data object_data-precise-y wf-unit-y)
+	(up-copy-point wf-path-target wf-tc)
+	(up-modify-goal wf-path-target-x c:/ 100)
+	(up-modify-goal wf-path-target-y c:/ 100)
+	(up-get-path-distance wf-path-target _false wf-path)
+	(up-get-point-distance wf-unit wf-tc wf-straight))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-path c:< 0)
+	=>
+	(up-modify-goal wf-path c:= 65535))
+
+; The path is in tiles, the straight distance in hundredths of a tile.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-straight c:> 100)
+	=>
+	(up-modify-goal wf-ratio g:= wf-path)
+	(up-modify-goal wf-ratio c:* 10000)
+	(up-modify-goal wf-ratio g:/ wf-straight))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-straight c:<= 100)
+	=>
+	(up-modify-goal wf-ratio c:= 0))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-ratio c:> wf-max-ratio)
+	=>
+	(up-modify-goal wf-is-stuck c:= 1))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-ratio c:<= wf-max-ratio)
+	=>
+	(up-modify-goal wf-is-stuck c:= 0)
+	(up-modify-goal wf-stuck-since c:= 0)
+	(up-modify-goal wf-is-breaking c:= 0))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-stuck c:== 1)
+	(up-compare-goal wf-stuck-since c:== 0)
+	=>
+	(up-modify-goal wf-stuck-since g:= wf-now))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-stuck c:== 1)
+	=>
+	(up-modify-goal wf-stuck-seconds g:= wf-now)
+	(up-modify-goal wf-stuck-seconds g:- wf-stuck-since))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-stuck c:== 1)
+	(up-compare-goal wf-stuck-seconds c:>= wf-stuck-limit)
+	=>
+	(up-modify-goal wf-is-breaking c:= 1))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	=>
+	(up-chat-data-to-all "walls test: path vs straight line %d percent" g: wf-ratio))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-stuck c:== 1)
+	=>
+	(up-chat-data-to-all "walls test: stuck for %d seconds" g: wf-stuck-seconds))
+
+; Hold off while the nearest enemy military unit near the army is reachable.
+; The stuck clock keeps running, so the wall order resumes once it is gone.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	=>
+	(up-modify-goal wf-is-holding c:= 0))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	=>
+	(up-reset-filters)
+	(up-reset-search _false _false _true _true)
+	(up-set-precise-target-point wf-unit)
+	(up-filter-distance c: -1 c: wf-threat-range)
+	(up-filter-include cmdid-military actionid-ignore orderid-ignore -1)
+	(up-find-remote c: class-all-units c: 20)
+	(up-clean-search search-remote object_data-precise-distance search_order-ascending)
+	(up-get-search-state wf-search-state))
+
+; The walker is the target object: the middle unit, as above.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-remote-total c:>= 1)
+	=>
+	(up-set-target-object search-remote c: 0)
+	(up-get-object-data object_data-precise-x wf-enemy-x)
+	(up-get-object-data object_data-precise-y wf-enemy-y)
+	(up-get-point-distance wf-unit wf-enemy wf-enemy-straight)
+	(up-copy-point wf-path-target wf-enemy)
+	(up-modify-goal wf-path-target-x c:/ 100)
+	(up-modify-goal wf-path-target-y c:/ 100)
+	(up-set-target-object search-local g: wf-middle-index)
+	(up-get-path-distance wf-path-target _false wf-enemy-path))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-remote-total c:>= 1)
+	(up-compare-goal wf-enemy-path c:< 0)
+	=>
+	(up-modify-goal wf-enemy-path c:= 65535))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-remote-total c:>= 1)
+	(up-compare-goal wf-enemy-straight c:> 100)
+	=>
+	(up-modify-goal wf-enemy-ratio g:= wf-enemy-path)
+	(up-modify-goal wf-enemy-ratio c:* 10000)
+	(up-modify-goal wf-enemy-ratio g:/ wf-enemy-straight))
+
+; An enemy within a tile is reachable, whatever the path says.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-remote-total c:>= 1)
+	(up-compare-goal wf-enemy-straight c:<= 100)
+	=>
+	(up-modify-goal wf-enemy-ratio c:= 0))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-remote-total c:>= 1)
+	(up-compare-goal wf-enemy-ratio c:<= wf-max-ratio)
+	=>
+	(up-modify-goal wf-is-holding c:= 1)
+	(up-chat-data-to-all "walls test: holding off, an enemy unit is reachable, path %d percent" g: wf-enemy-ratio))
+
+; Pick the wall piece nearest to that unit, once per check.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	=>
+	(up-modify-goal wf-wall-id c:= -1))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-is-holding c:== 0)
+	=>
+	(up-reset-filters)
+	(up-reset-search _false _false _true _true)
+	(up-set-precise-target-point wf-unit)
+	(up-filter-distance c: -1 c: wf-wall-range)
+	(up-find-remote c: palisade-wall c: 20)
+	(up-find-remote c: house c: 10)
+	(up-find-remote c: class-gate c: 10)
+	(up-clean-search search-remote object_data-precise-distance search_order-ascending)
+	(up-get-search-state wf-search-state))
+
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-is-holding c:== 0)
+	(up-compare-goal wf-remote-total c:>= 1)
+	=>
+	(up-set-target-object search-remote c: 0)
+	(up-get-object-data object_data-unique-id wf-wall-id))
+
+; Order the attack on every pass, not only once per check:
+; Immortal gives its units orders many times per second and would cancel ours.
+; These rules run after all of Immortal's, so on each pass the last order is ours.
+; Units already hitting the piece get no new order, which would restart their swing.
+(defrule
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-is-holding c:== 0)
+	(up-compare-goal wf-wall-id c:>= 0)
+	=>
+	(up-modify-goal wf-wall-check c:= -1)
+	(up-set-target-by-id g: wf-wall-id)
+	(up-get-object-data object_data-unique-id wf-wall-check)
+	(up-get-object-data object_data-hitpoints wf-wall-hp))
+
+; The piece is gone: wait for the next check to pick another one, or to see the path open.
+(defrule
+	(up-compare-goal wf-wall-id c:>= 0)
+	(or (up-compare-goal wf-wall-check g:!= wf-wall-id)
+		(up-compare-goal wf-wall-hp c:<= 0))
+	=>
+	(up-modify-goal wf-wall-id c:= -1))
+
+(defrule
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-is-holding c:== 0)
+	(up-compare-goal wf-wall-id c:>= 0)
+	=>
+	(up-reset-filters)
+	(up-reset-search _true _true _false _false)
+	(up-set-precise-target-point wf-tc)
+	(up-filter-distance c: -1 c: wf-arrive-range)
+	(up-filter-include cmdid-military actionid-ignore orderid-ignore -1)
+	(up-find-local c: class-all-units c: 40)
+	(up-remove-objects search-local object_data-range c:> wf-melee-range)
+	(up-get-search-state wf-search-state)
+	(up-modify-goal wf-melee-total g:= wf-local-total)
+	(up-remove-objects search-local object_data-target-unique-id g:== wf-wall-id)
+	(up-get-search-state wf-search-state))
+
+(defrule
+	(up-compare-goal wf-is-breaking c:== 1)
+	(up-compare-goal wf-is-holding c:== 0)
+	(up-compare-goal wf-wall-id c:>= 0)
+	(up-compare-goal wf-local-total c:>= 1)
+	=>
+	(up-set-target-by-id g: wf-wall-id)
+	(up-target-objects _true action-default formation-ignore stance-aggressive))
+
+; Once per check: how many melee units go for the wall, and how many had to be ordered again.
+(defrule
+	(up-compare-goal wf-is-tick c:== 1)
+	(up-compare-goal wf-wall-id c:>= 0)
+	=>
+	(up-chat-data-to-all "walls test: %d melee units attacking the wall" g: wf-melee-total)
+	(up-chat-data-to-all "walls test: %d of them ordered again" g: wf-local-total))
+
+(defrule
+	(true)
+	=>
+	(up-modify-sn sn-focus-player g:= wf-saved-focus))
+;=== END-WALL-FIX ===
+
+; v0.10f only: its last rule sets the precise target point for the next pass,
+; and the wall fix moved it.
+(defrule
+	(true)
+	=>
+	(up-set-precise-target-point vec22))
 ;=== END-SCRIPT ===
