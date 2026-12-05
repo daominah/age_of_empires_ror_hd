@@ -396,3 +396,24 @@ to the army group I selected next.
 | Tech: Fishing Lines, Gillnets                              | (none)             |
 | Tech: Elite Cannon Galleon                                 | (none)             |
 | Tech: Elite Unique Ship                                    | (none)             |
+
+## Copy to Another Account
+
+Each Steam account has its own `{SteamID}` folder with its own profiles.
+To use the same keys on a second account:
+
+- Close the game.
+- From the source account's `profile` folder,
+  copy `AoE1Like.hkp` and the folder `AoE1Like`
+  into the target account's `profile` folder under a new profile name,
+  e.g. `AoE1LikeMain.hkp` and the folder `AoE1LikeMain`.
+- Launch the game on the target account
+  and select the new profile in the hotkey settings.
+
+Use a profile name the target account does not have yet.
+Copying over an existing profile does not work:
+on launch the game restores its cloud copy of that profile,
+even when the copied file is newer.
+
+The game option "Shift Group Appending" is not in these files:
+uncheck it in the game on each account.
