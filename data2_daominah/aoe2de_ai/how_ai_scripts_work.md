@@ -310,9 +310,9 @@ At 110%, everything below is × 1.1:
 | Stat                | Applies to                                                                 |
 |---------------------|----------------------------------------------------------------------------|
 | Hit points          | All buildings, villagers                                                   |
-| Work rate           | Villagers (gathering, building, repairing), Farms                          |
+| Work rate           | Villagers building and repairing, Farms; not gathering                     |
 | Carry capacity      | Villagers                                                                  |
-| Gathering bonuses   | Food, wood, gold, stone, shepherding, hunting, foraging                    |
+| Gathering bonuses   | Food, wood, gold, stone, fishing, shepherding, hunting, foraging           |
 | Training time ÷ 1.1 | Military units and monks: about 9% faster. Villagers train at normal speed |
 
 **Not** changed by the current handicap script,
@@ -331,7 +331,7 @@ then researches Loom early (section "Loom", `Promisory\researches.per:2801-2819`
 
 So at 110% on the Extreme AI's slot, against a human at 100%:
 
-- **Its economy runs at least 10% faster**,
+- **Its economy runs about 10% faster**,
   with 10% tougher buildings and villagers, and about 9% faster military training.
   This makes up for some of its less efficient villager play,
   bringing its economy closer to a human's.
@@ -392,6 +392,10 @@ So at 110% on the Extreme AI's slot, against a human at 100%:
   (see "How each AI handles Palisade walls"). Same in v1.2c.
 - **Only small value changes, or new rules appended at the end, are safe**:
   its rule jumps are hard-coded.
+- **Hard to build on**: its unit control orders units many times per second,
+  so it cancels the orders of appended rules (seen in games with the wall fix test mod).
+  A stronger AI should probably start from the built-in Extreme AI instead
+  (see "How each AI handles Palisade walls").
 - **Replaced by v1.2c on the forum**, which fixes the Incas (seen in games)
   and adds most of the new civs
   (see "Immortal v1.2c vs v0.10f").
@@ -662,8 +666,21 @@ The code explains both.
 - **A fix can be new rules appended at the end of the script**,
   for example "when no enemy unit is reachable, attack the nearest Palisade":
   appending shifts no jump target (see "Immortal AI").
-  Not tested: its own unit control may override the new orders on its next pass,
-  since its regroup repeats the order every few seconds.
+  Tried with the test mod `aoe2de_mod/ImmortalV0d10fAtkWall`:
+  - **First game: Immortal cancelled our attack order.**
+    The chat said the melee units were attacking the wall,
+    but 7 Scouts stood by it, waited, then circled wider.
+    Our order went out once every 2 seconds,
+    while Immortal orders its units many times per second
+    (more than 50 "move without attacking" or "stop" orders in its script).
+  - **Now the order goes out on every pass, last in the pass**: not tested in a game yet.
+  - **If that still fails**: Immortal marks units with a group number,
+    and some of its searches skip units by that number,
+    so marking our wall breakers might make it leave them alone.
+  - **A new behavior fights Immortal's own unit control on every pass**,
+    so building on top of Immortal is likely not worth it:
+    a stronger AI should probably start from the built-in Extreme AI,
+    which is readable and safe to edit.
 
 **Rehoboam: booms, then only defends**
 
