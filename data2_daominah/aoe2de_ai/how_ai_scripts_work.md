@@ -563,7 +563,8 @@ What the file shows:
   on other civs it warns "Wrong civ selected, this will lead to bugs".
 - **Boring to play against**: the same archers into Knights every game,
   with inhuman archer micro.
-- **Weak against walls, by its own warning**: it booms and waits instead of breaking in
+- **Weak against walls, by its own warning and worse than Immortal in games**:
+  once it marks you as walled, it never attacks again and just defends its base
   (see "How each AI handles Palisade walls").
 - **Arabia-like maps only**, with Conquest, low resources and Dark Age start.
 - **Micro needs a fast computer**: a benchmark score of 1100 or more,
@@ -664,7 +665,7 @@ The code explains both.
   Not tested: its own unit control may override the new orders on its next pass,
   since its regroup repeats the order every few seconds.
 
-**Rehoboam: booms and waits**
+**Rehoboam: booms, then only defends**
 
 - **It warns in chat** it "will likely bug out against a fully walled opponent".
 - **From 14 minutes on, it marks you as walled**
@@ -688,7 +689,10 @@ The code explains both.
   (`gl-MILITARY-SUPERIORITY` against `Defensiveness`, line 26841).
 - **No code found for breaking into a walled base**:
   walls appear only in its tower rush and villager targeting.
-  How well this works in a game is not checked.
+- **Seen in games, worse than Immortal**: once it marks you as walled,
+  it never attacks again: it just sits and defends its base.
+  The code holds its attacks only until minute 37 or 47 (see above),
+  so either the games ended before that, or its army never reaches the threshold.
 
 **Their own walls**
 
@@ -761,7 +765,7 @@ File sizes and rule counts are in "Where AI files are".
 | Missile dodging and kiting | 🟡 Engine settings at their best on Extreme                                           | 🟢 Own micro                                                | 🟡 Own micro: good for archers, bad for Knights                       |
 | Archer micro in play       | 🟡 Acceptable: engine kiting only                                                     | 🟢 Clearly better than Extreme, close to human skill        | 🟡 Strong, but inhuman: a target per arrow, timed volleys             |
 | Builds walls               | 🟢 Extreme only: early Palisades near its camps, so its Town Center cannot be circled | 🔴 No wall lines                                            | 🔴 None                                                               |
-| Against your Palisades     | 🟢 Attacks the wall when there is no gap                                              | 🔴 Only siege hits walls, other units circle for a gap      | 🟡 Booms and holds attacks; no code to break in                       |
+| Against your Palisades     | 🟢 Attacks the wall when there is no gap                                              | 🟡 Only siege hits walls, other units circle for a gap      | 🔴 Never attacks again, only defends its base                         |
 | Lag handling               | Not checked                                                                           | Not checked                                                 | 🟢 Measures pass time, spreads heavy code, skips work when slow       |
 | Reacts to difficulty       | Yes, 6 levels                                                                         | No, always full strength                                    | Full strength on Hard and above                                       |
 | Cheats                     | 🟢 None by default; "200" in chat turns them on                                       | 🟢 None                                                     | 🟢 None by default; "201" in chat turns them on                       |
