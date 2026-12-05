@@ -2,6 +2,8 @@
 
 My hotkey profile `AoE1Like` compared to the game preset "Classic Hotkeys".
 The rows list bindings that differ from the preset "Definitive" (the game default).
+Some keys in the Changed table are not actually changed from the Classic or Definitive default,
+but I still list them because I use them often.
 
 - **Profile files**: `profile/AoE1Like.hkp` and `profile/AoE1Like/Base.hkp`
   in `%USERPROFILE%\Games\Age of Empires 2 DE\{SteamID}`.
@@ -101,8 +103,13 @@ The rows list bindings that differ from the preset "Definitive" (the game defaul
 | Trebuchet, Heroes                                    | **R**            | R            |
 | Unique Unit                                          | **C**            | T            |
 | Tech: Conscription                                   | **T**            | (none)       |
+| **Mill**                                             |                  |              |
+| Tech: Farm Upgrades                                  | **Z**            | (none)       |
 | **Mining Camp**                                      |                  |              |
 | Tech: Gold Upgrades                                  | **Z**            | (none)       |
+| Tech: Stone Upgrades                                 | **X**            | (none)       |
+| **Lumber Camp**                                      |                  |              |
+| Tech: Wood Upgrades                                  | **Z**            | (none)       |
 | **University**                                       |                  |              |
 | Tech: Ballistics                                     | **Z**            | (none)       |
 | **Dock**                                             |                  |              |
@@ -127,6 +134,12 @@ I only play 1v1 on land maps, so the tables skip most naval and trade bindings:
 
 I removed the key of these actions
 to avoid triggering them by an accidental key press.
+
+For example, I unbound "Append Group" (Shift + a group number)
+and also unchecked the game option "Shift Group Appending":
+I hold Shift to queue farms for many villagers,
+and while Shift was held, pressing a group number added those villagers
+to the army group I selected next.
 
 | Action                                                     | Classic            |
 |------------------------------------------------------------|--------------------|
@@ -245,10 +258,15 @@ to avoid triggering them by an accidental key press.
 | Select & Center Group #19                                  | Ctrl+Alt+Shift+9   |
 | Select & Center Group #20                                  | Ctrl+Alt+Shift+F10 |
 | Append Group #1                                            | Shift+1            |
+| Append Group #2                                            | Shift+2            |
+| Append Group #3                                            | Shift+3            |
+| Append Group #4                                            | Shift+4            |
+| Append Group #5                                            | Shift+5            |
 | Append Group #6                                            | Shift+6            |
 | Append Group #7                                            | Shift+7            |
 | Append Group #8                                            | Shift+8            |
 | Append Group #9                                            | Shift+9            |
+| Append Group #10                                           | Shift+0            |
 | Append Group #11                                           | Alt+Shift+1        |
 | Append Group #12                                           | Alt+Shift+2        |
 | Append Group #13                                           | Alt+Shift+3        |
@@ -361,6 +379,7 @@ to avoid triggering them by an accidental key press.
 | Tech: Spies/Treason                                        | (none)             |
 | Elite Kipchak (Mercenary)                                  | K                  |
 | **Mill**                                                   |                    |
+| Reseed Farm                                                | F                  |
 | Toggle Automatic Farm Reseeding                            | (none)             |
 | **University**                                             |                    |
 | Tech: Heated Shot                                          | (none)             |
