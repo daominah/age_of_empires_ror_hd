@@ -2,6 +2,7 @@ package logic
 
 import (
 	"math"
+	"reflect"
 	"slices"
 )
 
@@ -35,9 +36,7 @@ var (
 		Value: func(r Row) float64 { return r.UnitWithoutUniqueTechnologies.Cost.Sum() },
 	}
 	// CriterionFoodCost is the food alone, for a line where the food is the scarce resource, e.g. the skirmisher.
-	CriterionFoodCost = Criterion{Name: "Food cost", Value: func(r Row) float64 { return r.Unit.Cost.Food }}
-	// CriterionWoodCost is the wood alone, for a line whose gold is already in the score, e.g. the cavalry archer.
-	CriterionWoodCost   = Criterion{Name: "Wood cost", Value: func(r Row) float64 { return r.Unit.Cost.Wood }}
+	CriterionFoodCost   = Criterion{Name: "Food cost", Value: func(r Row) float64 { return r.Unit.Cost.Food }}
 	CriterionAttack     = Criterion{Name: "Attack", Value: func(r Row) float64 { return getAttack(r.Unit) }, IsHigherBetter: true}
 	CriterionReloadTime = Criterion{Name: "Reload time", Value: func(r Row) float64 { return r.Unit.ReloadTime }}
 	CriterionRange      = Criterion{Name: "Range", Value: func(r Row) float64 { return r.Unit.Range }, IsHigherBetter: true}
@@ -74,6 +73,17 @@ func NewCriterionSpeedDeficitVs(chaser Unit) Criterion {
 	return Criterion{
 		Name:  "Speed deficit vs " + chaser.Name,
 		Value: func(r Row) float64 { return math.Max(0, chaser.Speed-r.Unit.Speed) },
+	}
+}
+
+// NewCriterionWoodAndFoodCost is the wood plus the food times foodRate, less is better,
+// for a line whose gold is already in the score, e.g. the cavalry archer,
+// so a unit that pays food instead of wood does not count as free of both,
+// e.g. the Elite Mameluke 55f, with the food rate above 1 as the farms gather slower than the lumberjacks.
+func NewCriterionWoodAndFoodCost(foodRate float64) Criterion {
+	return Criterion{
+		Name:  "Wood and food cost",
+		Value: func(r Row) float64 { return r.Unit.Cost.Wood + r.Unit.Cost.Food*foodRate },
 	}
 }
 
@@ -186,11 +196,17 @@ var CriterionTechnologySaving = Criterion{
 // for a strength of the technology the stats leave out,
 // e.g. the Thumb Ring accuracy, which the effects do not model.
 // The baseline has the technology, so a civilization with it scores 0 and only a missing one loses score.
+// A unit the technology does not change misses nothing, e.g. the Varangians Elite Jarl without Thumb Ring.
 func NewCriterionMissingTechnology(id TechID) Criterion {
 	return Criterion{
 		Name: "Missing " + TechnologyEffects[id].Name,
 		Value: func(r Row) float64 {
 			if checkHasTechnology(r, id) {
+				return 0
+			}
+			upgraded := r.Unit.clone()
+			TechnologyEffects[id].Apply(&upgraded)
+			if reflect.DeepEqual(upgraded, r.Unit) {
 				return 0
 			}
 			return 1
@@ -295,6 +311,17 @@ func NewCriterionWithExtraScores(criterion Criterion, extraScores map[Civilizati
 	return Criterion{
 		Name:           criterion.Name,
 		Value:          func(r Row) float64 { return criterion.Value(r) + extraScores[r.CivilizationID] },
+		IsHigherBetter: criterion.IsHigherBetter,
+	}
+}
+
+// NewCriterionWithUnitExtraScores adds a handwritten score to the criterion for some units,
+// for a civilization with several rows where the strength belongs to one unit only,
+// e.g. the Spanish Elite Conquistador, not their Heavy Mounted Crossbowman.
+func NewCriterionWithUnitExtraScores(criterion Criterion, extraScores map[UnitID]float64) Criterion {
+	return Criterion{
+		Name:           criterion.Name,
+		Value:          func(r Row) float64 { return criterion.Value(r) + extraScores[r.Unit.ID] },
 		IsHigherBetter: criterion.IsHigherBetter,
 	}
 }

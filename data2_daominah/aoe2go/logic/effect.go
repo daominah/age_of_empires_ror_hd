@@ -89,6 +89,7 @@ const (
 	ClassBuilding      UnitClass = 3  // e.g. Barracks, Town Center, Castle, not the walls or the towers
 	ClassInfantry      UnitClass = 6  // e.g. Man-at-Arms, Throwing Axeman
 	ClassCavalry       UnitClass = 12 // e.g. Knight, the scout line after the Scout Cavalry
+	ClassConquistador  UnitClass = 23 // the Conquistador, a mounted hand cannoneer
 	ClassWall          UnitClass = 27 // the Palisade, Stone and Fortified Walls
 	ClassCavalryArcher UnitClass = 36
 	ClassGate          UnitClass = 39 // the Gate and the Palisade Gate
@@ -279,18 +280,24 @@ var TechnologyEffects = map[TechID]Effect{
 		{AddAttribute, AnyUnit, ClassArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 1)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 1)},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeArmor, encodeClassAmount(ArmorClassPierce, 1)},
 	}},
 	LeatherArcherArmor: {EffectID: 203, Name: "Leather Archer Armor", Commands: []EffectCommand{
 		{AddAttribute, AnyUnit, ClassArcher, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
 		{AddAttribute, AnyUnit, ClassArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 1)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 1)},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeArmor, encodeClassAmount(ArmorClassPierce, 1)},
 	}},
 	RingArcherArmor: {EffectID: 208, Name: "Ring Archer Armor", Commands: []EffectCommand{
 		{AddAttribute, AnyUnit, ClassArcher, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
 		{AddAttribute, AnyUnit, ClassArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 2)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 2)},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeArmor, encodeClassAmount(ArmorClassPierce, 2)},
 	}},
 	// Thumb Ring reload time, the final change by unit:
 	//   - 10% faster: the Cavalry Archer line, the War Wagon and the Mounted Crossbowman.
@@ -370,12 +377,20 @@ var TechnologyEffects = map[TechID]Effect{
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeArmor, encodeClassAmount(ArmorClassPierce, 2)},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeAttack, encodeClassAmount(ArmorClassSpearmen, 2)},
+		// the Arambai has the Conquistador class, but Parthian Tactics names it
+		{AddAttribute, Arambai, AnyClass, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
+		{AddAttribute, Arambai, AnyClass, AttributeArmor, encodeClassAmount(ArmorClassPierce, 2)},
+		{AddAttribute, Arambai, AnyClass, AttributeAttack, encodeClassAmount(ArmorClassSpearmen, 2)},
+		{AddAttribute, EliteArambai, AnyClass, AttributeArmor, encodeClassAmount(ArmorClassMelee, 1)},
+		{AddAttribute, EliteArambai, AnyClass, AttributeArmor, encodeClassAmount(ArmorClassPierce, 2)},
+		{AddAttribute, EliteArambai, AnyClass, AttributeAttack, encodeClassAmount(ArmorClassSpearmen, 2)},
 		{AddAttribute, ProjectileXianbeiRaider, AnyClass, AttributeAttack, encodeClassAmount(ArmorClassSpearmen, 2)},
 		{AddAttribute, ProjectileXianbeiRaiderExtra, AnyClass, AttributeAttack, encodeClassAmount(ArmorClassSpearmen, 2)},
 	}},
 	Husbandry: {EffectID: 39, Name: "Husbandry", Commands: []EffectCommand{
 		{MultiplyAttribute, AnyUnit, ClassCavalry, AttributeSpeed, 1.1},
 		{MultiplyAttribute, AnyUnit, ClassCavalryArcher, AttributeSpeed, 1.1},
+		{MultiplyAttribute, AnyUnit, ClassConquistador, AttributeSpeed, 1.1},
 	}},
 	Forging: {EffectID: 67, Name: "Forging", Commands: []EffectCommand{
 		{AddAttribute, AnyUnit, ClassCavalry, AttributeAttack, encodeClassAmount(ArmorClassMelee, 1)},
@@ -431,6 +446,7 @@ var TechnologyEffects = map[TechID]Effect{
 	Bloodlines: {EffectID: 450, Name: "Bloodlines", Commands: []EffectCommand{
 		{AddAttribute, AnyUnit, ClassCavalry, AttributeHP, 20},
 		{AddAttribute, AnyUnit, ClassCavalryArcher, AttributeHP, 20},
+		{AddAttribute, AnyUnit, ClassConquistador, AttributeHP, 20},
 	}},
 	Farimba: {EffectID: 606, Name: "Malian UT", Commands: []EffectCommand{
 		{AddAttribute, AnyUnit, ClassCavalry, AttributeAttack, encodeClassAmount(ArmorClassMelee, 5)},
@@ -863,6 +879,20 @@ var CivilizationBonusEffects = map[CivilizationID][]Effect{
 		}},
 	},
 	Saracens: {
+		// The camel units get +25% HP from the start of the game, before Bloodlines,
+		// so the percent does not count the Bloodlines +20 HP: the fully upgraded Elite Mameluke has 80 × 1.25 + 20 = 120 HP.
+		// The code applies the civilization bonuses after the technologies,
+		// so the steps take the +20 out before the percent and put it back after.
+		// The .dat effect also covers the Camel Rider line, the Camel Archer and the Mounted Trebuchet,
+		// the code copies only the units ranked so far.
+		{EffectID: 312, Name: "C-Bonus, Camels +25% HP", Commands: []EffectCommand{
+			{AddAttribute, Mameluke, AnyClass, AttributeHP, -20},
+			{AddAttribute, EliteMameluke, AnyClass, AttributeHP, -20},
+			{MultiplyAttribute, Mameluke, AnyClass, AttributeHP, 1.25},
+			{MultiplyAttribute, EliteMameluke, AnyClass, AttributeHP, 1.25},
+			{AddAttribute, Mameluke, AnyClass, AttributeHP, 20},
+			{AddAttribute, EliteMameluke, AnyClass, AttributeHP, 20},
+		}},
 		{EffectID: 409, Name: "Saracens Team Bonus", Commands: []EffectCommand{
 			{AddAttribute, AnyUnit, ClassArcher, AttributeAttack, encodeClassAmount(ArmorClassStandardBuildings, 3)},
 		}},
