@@ -40,7 +40,7 @@ then the lists "Civilization bonuses" and "Team bonuses".
 - Conversion resistance: Devotion, Faith, Heresy.
 - Attack speed: Thumb Ring +11%.
 - Movement speed: Husbandry +10%.
-- Population cost: Aznauri Cavalry, Georgians only, -20% (Cavalry Archer), -15% (Heavy).
+- Population cost: Aznauri Cavalry, Georgians only, -20%.
 - Creation speed: Conscription +33%, Steppe Husbandry +100% (Cumans only).
 - Aura enhancements: Liu Bei +45 hit points per minute (Shu), Sun Jian +15% movement speed
   (Wu, Cavalry Archer page only).
@@ -52,7 +52,7 @@ Civilization bonuses, per unit:
 | Georgians regeneration | 8/14 per minute Castle/Imp.                                        | 14 per minute                        |
 | Cumans movement speed  | +10%/+15% Castle/Imperial                                          | +15%                                 |
 | Huns cost              | -10%/-20% Castle/Imperial                                          | -20%                                 |
-| Georgians pop cost     | -20%                                                               | -15%                                 |
+| Georgians pop cost     | -20%                                                               | -20%                                 |
 | Upgrade                | Chinese -15% cost, Khitans -50% cost and Castle Age, Shu -25% cost | Khitans: available in the Castle Age |
 
 Same for both:

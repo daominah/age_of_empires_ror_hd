@@ -363,7 +363,7 @@ func TestFormatTraitNote(t *testing.T) {
 		{Row{CivilizationID: Poles, Unit: Unit{ID: WingedHussar}}, "33% trample damage in 0.5 tile radius after Lechitic Legacy; Folwark collects instantly 10% of the farm food"},
 		{Row{CivilizationID: Sicilians, Unit: Unit{ID: Hussar}}, "bonus damage taken -40%; farm upgrades +100% food"},
 		// a trait of another unit of the civilization is not noted
-		{Row{CivilizationID: Khitans, Unit: Unit{ID: LightCavalry}}, "regeneration in combat 90 per minute after Ordo Cavalry; trained 15% faster; Pasture food needs no drop-off"},
+		{Row{CivilizationID: Khitans, Unit: Unit{ID: LightCavalry}}, "regeneration in combat 90 HP per minute after Ordo Cavalry; trained 15% faster; Pasture food needs no drop-off"},
 		{Row{CivilizationID: Persians, Unit: Unit{ID: Hussar}}, ""},
 		{Row{CivilizationID: Berbers, Unit: Unit{ID: Hussar}}, ""},
 	} {

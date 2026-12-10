@@ -35,20 +35,20 @@ var (
 
 // Traits are the handwritten traits of the civilizations.
 var Traits = []Trait{
-	// Georgians: the unique technology Aznauri Cavalry gives regeneration and a lower population cost
+	// Georgians: the civilization bonus gives mounted units regeneration 2/8/14 HP per minute in Feudal/Castle/Imperial Age,
+	// the unique technology Aznauri Cavalry a lower population cost
 	{Georgians, append(append([]UnitID{}, scoutLineUnitIDs...), HeavyCavalryArcher, CavalryArcher, Kipchak, EliteKipchak),
-		"regeneration 14 per minute after Aznauri Cavalry", 1},
-	{Georgians, append(append([]UnitID{}, scoutLineUnitIDs...), CavalryArcher, Kipchak, EliteKipchak),
+		"regeneration 14 HP per minute", 1},
+	{Georgians, append(append([]UnitID{}, scoutLineUnitIDs...), HeavyCavalryArcher, CavalryArcher, Kipchak, EliteKipchak),
 		"population cost -20% after Aznauri Cavalry", 1},
-	{Georgians, []UnitID{HeavyCavalryArcher}, "population cost -15% after Aznauri Cavalry", 1},
 	// Georgians damage resistance applies on higher elevation only,
 	// multiplied with the usual higher elevation resistance (x0.75): 0.8 * 0.75 = 0.6, so -40% instead of -25%
 	{Georgians, nil, "receives less damage from lower elevation, -40% instead of the normal -25%", 1},
 	// Khitans Ordo Cavalry regenerates in combat only
-	{Khitans, []UnitID{ScoutCavalry}, "regeneration in combat 67.5 per minute after Ordo Cavalry", 1},
-	{Khitans, []UnitID{LightCavalry}, "regeneration in combat 90 per minute after Ordo Cavalry", 1},
-	{Khitans, []UnitID{Hussar}, "regeneration in combat 118.42 per minute after Ordo Cavalry", 1},
-	{Berbers, []UnitID{CamelArcher, EliteCamelArcher}, "regeneration 15 per minute after Maghrebi Camels", 1},
+	{Khitans, []UnitID{ScoutCavalry}, "regeneration in combat 67.5 HP per minute after Ordo Cavalry", 1},
+	{Khitans, []UnitID{LightCavalry}, "regeneration in combat 90 HP per minute after Ordo Cavalry", 1},
+	{Khitans, []UnitID{Hussar}, "regeneration in combat 118.42 HP per minute after Ordo Cavalry", 1},
+	{Berbers, []UnitID{CamelArcher, EliteCamelArcher}, "regeneration 15 HP per minute after Maghrebi Camels", 1},
 	// a free civilization bonus that counters the bonus attack of the units built to kill it,
 	// already in the damage (Unit.BonusDamageResistance), so it is a note only, of weight 0
 	{Sicilians, nil, "bonus damage taken -40%", 0},
@@ -98,6 +98,18 @@ var Traits = []Trait{
 	{Bohemians, skirmisherLineUnitIDs, "Chemistry available in the Castle Age", 1},
 	// the Chinese technology discount is missing from the technology cost note
 	{Chinese, skirmisherLineUnitIDs, "technologies 15% cheaper in the Imperial Age", 1},
+	// breaks the tie of the Danes and the Saxons Heavy Mounted Crossbowman, which have the same stats,
+	// as a cavalry archer often picks off buildings
+	{Danes, []UnitID{MountedCrossbowman, HeavyMountedCrossbowman}, "gets 25% of the cost of the buildings it destroys", 1},
+	// the cavalry archer upsides of the extra scores of the cavalry archer ranking, so the note explains them
+	{Tatars, cavalryArcherLineUnitIDs, "+50% damage from higher elevation instead of the normal +25%", 1},
+	{Tatars, cavalryArcherLineUnitIDs, "+2 line of sight", 1},
+	{Magyars, cavalryArcherLineUnitIDs, "trained 25% faster", 1},
+	{Britons, []UnitID{MountedCrossbowman, HeavyMountedCrossbowman}, "trained 10% faster at the Archery Range", 1},
+	{Vietnamese, cavalryArcherLineUnitIDs, "Conscription free", 1},
+	// a note without an extra score, as the Cumans extra score would also lift the Elite Kipchak,
+	// which Steppe Husbandry does not speed up
+	{Cumans, cavalryArcherLineUnitIDs, "trained 100% faster after Steppe Husbandry", 1},
 }
 
 // FormatTraitNote joins the texts of the traits of the row unit, empty if none.

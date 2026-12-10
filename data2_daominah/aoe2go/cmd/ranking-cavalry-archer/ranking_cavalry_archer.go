@@ -62,6 +62,7 @@ var (
 	//     so a cheap unit with a weaker shot can still pay off, e.g. the Xianbei Raider (35 gold).
 	//   - Range: a tile less costs more than a tile more gains, as a shorter range has to walk into the others to fight,
 	//     e.g. the Magyars range 8 gains, the Elite Kipchak range 6 loses more, despite its cheap gold and its speed.
+	//     Range 8 makes up for most of the slowness of the Heavy Mounted Crossbowman, e.g. the Danes and the Saxons.
 	//   - Kite time vs the Halberdier: the seconds per shot to stop for the attack delay, fire,
 	//     and win back the gap on its counter, attack delay × speed / (speed - 1.1), 3.14 seconds for the baseline.
 	//     It combines the attack delay and the speed, e.g. the Elite Mangudai (delay 0.5) 1.74 seconds,
@@ -90,32 +91,54 @@ var (
 	//   - Technology saving, small: free or cheaper upgrades break the ties of the combat,
 	//     e.g. the Tatars (Parthian Tactics and Thumb Ring free) vs the Turks (Chemistry free),
 	//     as the two tie head to head: 20 hits each, Sipahi HP vs Silk Armor.
+	//   - Thumb Ring, small: the stats leave out its accuracy, as the miss chance depends on the distance,
+	//     a close target gets hit most of the time even without it.
+	//     Free Thumb Ring helps, as cavalry archers hit well from the first one in the Castle Age, e.g. the Tatars.
+	//     Without Thumb Ring the line misses more at full range, e.g. the Khmer, the Goths, the Mounted Crossbowman of the Vikings.
 	//   - Damage vs the Trebuchet and vs the Siege Ram, the Trebuchet more as the more common raid target:
 	//     the minimum 1 damage per arrow counts the arrows per second and the bonus attack,
 	//     e.g. the Elite Mangudai +5 vs Siege Weapons, the Elite Kipchak several arrows each shot,
 	//     the Xianbei Raider charged volley of 6 arrows every 30 seconds, the Heavy Mounted Crossbowman reload 2.25.
 	//     The cap is high so a big bonus vs Siege Weapons stands out from several arrows.
 	scoreWeights = []logic.WeightedCriterion{
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(hussar), Weight: 3.97},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(baseline.Unit), Weight: 0.5},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsPer100GoldVs(hussar), Weight: 2.65},
-		{Criterion: logic.CriterionRange, Weight: 7, WeightIfWorse: 15},
-		{Criterion: logic.NewCriterionKiteTimeVs(halberdier), Weight: 1.76, Limit: 1},
-		{Criterion: logic.NewCriterionSpeedDeficitVs(knight), Weight: 6},
-		{Criterion: logic.NewCriterionTankVs(baseline.Unit), Weight: 2.5, Limit: 0.5},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(hussar), Weight: 1.8},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsPer100GoldVs(hussar), Weight: 1.8},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(baseline.Unit), Weight: 1},
+		{Criterion: logic.CriterionRange, Weight: 10, WeightIfWorse: 15},
+		{Criterion: logic.NewCriterionKiteTimeVs(halberdier), Weight: 1, Limit: 1},
+		{Criterion: logic.NewCriterionSpeedDeficitVs(knight), Weight: 5},
+		{Criterion: logic.NewCriterionTankVs(baseline.Unit), Weight: 1.5, Limit: 0.5},
 		{Criterion: logic.NewCriterionTankVs(hussar), Weight: 0.3, Limit: 0.5},
 		{Criterion: logic.CriterionWoodCost, Weight: 0.1, Limit: 0.5},
 		{Criterion: logic.CriterionTechnologySaving, Weight: 0.1},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(trebuchet), Weight: 0.07, Limit: 6},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(siegeRam), Weight: 0.035, Limit: 6},
+		{Criterion: logic.NewCriterionFreeTechnology(logic.ThumbRing), Weight: 0.8},
+		{Criterion: logic.NewCriterionMissingTechnology(logic.ThumbRing), Weight: 0.3},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(trebuchet), Weight: 0.08, Limit: 6},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(siegeRam), Weight: 0.04, Limit: 6},
 	}
 
-	// extraScores are the strengths the score leaves out:
-	//   - Bengalis: the Ratha switches to a melee mode, to fight skirmishers, siege and buildings up close,
-	//     which no other cavalry archer can. It also makes up a bit for the tank cap,
-	//     as the Ratha needs 34 hits of the baseline to die, more than twice the baseline.
-	//     The Bengalis rank only the Ratha here, so the score of the civilization is the score of the Ratha.
-	extraScores = map[logic.CivilizationID]float64{logic.Bengalis: 0.3}
+	// extraScores are the strengths the score leaves out.
+	extraScores = map[logic.CivilizationID]float64{
+		// the Ratha switches to a melee mode, to fight skirmishers, siege and buildings up close,
+		// which no other cavalry archer can. It also makes up a bit for the tank cap,
+		// as the Ratha needs 34 hits of the baseline to die, more than twice the baseline.
+		// The Bengalis rank only the Ratha here, so the score of the civilization is the score of the Ratha.
+		logic.Bengalis: 0.3,
+		// +50% damage from higher elevation instead of the normal +25%,
+		// and a cavalry archer is fast enough to pick the high ground for its fights;
+		// and +2 line of sight, to spot the enemy army first while kiting.
+		logic.Tatars: 0.4,
+		// trained 25% faster, so the army grows faster
+		logic.Magyars: 0.3,
+		// the Archery Range works 10% faster, so the Heavy Mounted Crossbowman is trained faster
+		logic.Britons: 0.05,
+		// Conscription free, so the Archery Range works 33% faster early Imperial Age
+		logic.Vietnamese: 0.02,
+		// regeneration 14 HP per minute, free from the civilization bonus,
+		// heals the cavalry archers that survive between fights, as they rarely die in a fight they kite well;
+		// and Aznauri Cavalry population space -20%, so a bigger army.
+		logic.Georgians: 0.5,
+	}
 
 	// criteria sort the rows in order, the next one breaking ties of the previous.
 	// The score decides, the others only break exact ties with what the score leaves out.

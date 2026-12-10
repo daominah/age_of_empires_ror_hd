@@ -64,7 +64,7 @@
 - [10] Berbers Hussar: Light Cavalry cost 68f in Castle Age, Hussar cost 64f in Imperial Age
 - [11] Burmese Hussar: bonus attack 4 vs Archers
 - [12] Spanish Hussar: Iron Casting 220f instead of 220f 120g, Blast Furnace 275f instead of 275f 225g, Plate Barding Armor 350f instead of 350f 200g, Chain Barding Armor 250f instead of 250f 150g
-- [13] Georgians Hussar: regeneration 14 per minute after Aznauri Cavalry; population cost -20% after Aznauri Cavalry; receives less damage from lower elevation, -40% instead of the normal -25%
+- [13] Georgians Hussar: regeneration 14 HP per minute; population cost -20% after Aznauri Cavalry; receives less damage from lower elevation, -40% instead of the normal -25%
 - [14] Cumans Hussar: Scout Cavalry speed 1.63 in Feudal Age, Light Cavalry speed 1.65 in Castle Age, Hussar speed 1.74 in Imperial Age; trained 100% faster after Steppe Husbandry
 - [15] Hindustanis Hussar: bonus attack 2 vs Standard Buildings; villagers cheaper
 - [16] Huns Hussar: trained 20% faster at the Stable, no houses
@@ -74,7 +74,7 @@
 - [20] Sicilians Light Cavalry: bonus damage taken -40%; farm upgrades +100% food
 - [21] Bengalis Light Cavalry: bonus attack 2 vs Skirmishers
 - [22] Danes Light Cavalry: gets 25% of the cost of the buildings it destroys
-- [23] Khitans Hussar: Scout Cavalry attack 7 in Feudal Age, Light Cavalry attack 11 in Castle Age; regeneration in combat 118.42 per minute after Ordo Cavalry; trained 15% faster; Pasture food needs no drop-off
+- [23] Khitans Hussar: Scout Cavalry attack 7 in Feudal Age, Light Cavalry attack 11 in Castle Age; regeneration in combat 118.42 HP per minute after Ordo Cavalry; trained 15% faster; Pasture food needs no drop-off
 - [24] Burgundians Hussar: Husbandry 75f instead of 150f, Light Cavalry upgrade 75f 25g instead of 150f 50g, Hussar upgrade 250f 300g instead of 500f 600g
 - [25] Vietnamese Light Cavalry: Conscription free
 - [26] Franks Light Cavalry: farm upgrades free, trained 40% faster after Chivalry; Scout Cavalry 54 HP in Feudal Age, above the others until they research Bloodlines

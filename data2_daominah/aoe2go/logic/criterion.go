@@ -182,6 +182,60 @@ var CriterionTechnologySaving = Criterion{
 	IsHigherBetter: true,
 }
 
+// NewCriterionMissingTechnology is 1 if the civilization lacks the technology, 0 if it researches it, less is better,
+// for a strength of the technology the stats leave out,
+// e.g. the Thumb Ring accuracy, which the effects do not model.
+// The baseline has the technology, so a civilization with it scores 0 and only a missing one loses score.
+func NewCriterionMissingTechnology(id TechID) Criterion {
+	return Criterion{
+		Name: "Missing " + TechnologyEffects[id].Name,
+		Value: func(r Row) float64 {
+			if checkHasTechnology(r, id) {
+				return 0
+			}
+			return 1
+		},
+		IsHigherBetter: false,
+	}
+}
+
+// checkHasTechnology returns whether the row's civilization researches the technology,
+// even one that leaves the unit's stats unchanged.
+// A row without steps is the standard fully upgraded unit, e.g. the baseline, so it has every technology.
+func checkHasTechnology(r Row, id TechID) bool {
+	if len(r.Steps) == 0 {
+		return true
+	}
+	for _, step := range r.Steps {
+		if step.Technology.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// NewCriterionFreeTechnology is 1 if the civilization gets the technology for free, 0 if not, more is better,
+// for a free technology worth more than the resources it saves,
+// e.g. the Tatars Thumb Ring, accurate cavalry archers from the first one in the Castle Age.
+func NewCriterionFreeTechnology(id TechID) Criterion {
+	return Criterion{
+		Name: "Free " + TechnologyEffects[id].Name,
+		Value: func(r Row) float64 {
+			if !checkHasTechnology(r, id) {
+				return 0
+			}
+			for _, change := range TechnologyCostChanges {
+				if change.CivilizationID == r.CivilizationID && change.Resource == AllResources &&
+					change.Multiplier == 0 && containsTechID(change.TechnologyIDs, id) {
+					return 1
+				}
+			}
+			return 0
+		},
+		IsHigherBetter: true,
+	}
+}
+
 // NewCriterionDamagePerThreeSecondsVs is NewCriterionDamagePerTwoSecondsVs in 3 seconds,
 // for a line that reloads in 3 seconds, so the value is the damage of one shot, e.g. a skirmisher.
 func NewCriterionDamagePerThreeSecondsVs(target Unit) Criterion {
