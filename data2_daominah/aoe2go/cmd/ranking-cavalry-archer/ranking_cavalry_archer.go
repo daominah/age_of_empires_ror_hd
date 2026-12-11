@@ -130,8 +130,8 @@ var (
 	//     the Xianbei Raider charged volley of 6 arrows every 30 seconds, the Heavy Mounted Crossbowman reload 2.25.
 	//     The cap is high so a big bonus vs Siege Weapons stands out from several arrows.
 	scoreWeights = []logic.WeightedCriterion{
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(hussar), Weight: 1.8, Limit: 1},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsPer100GoldVs(hussar), Weight: 1.8, Limit: 1},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(hussar), Weight: 1.6, Limit: 1},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsPer100GoldVs(hussar), Weight: 2, Limit: 1},
 		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(baseline.Unit), Weight: 1, Limit: 2},
 		{Criterion: logic.CriterionRange, Weight: 10, WeightIfWorse: 15, Limit: 0.4},
 		{Criterion: logic.NewCriterionKiteTimeVs(halberdier), Weight: 1, Limit: 1},
@@ -167,7 +167,11 @@ var (
 		// regeneration 14 HP per minute, free from the civilization bonus,
 		// heals the cavalry archers that survive between fights, as they rarely die in a fight they kite well;
 		// and Aznauri Cavalry population space -20%, so a bigger army.
-		logic.Georgians: 0.5,
+		logic.Georgians: 0.6,
+		// the Heavy Cavalry Archer upgrade is available in the Castle Age
+		logic.Khitans: 0.1,
+		// Parthian Tactics is available in the Castle Age, +1 melee and +2 pierce armor earlier
+		logic.Persians: 0.2,
 	}
 	// unitExtraScores are the strengths the score leaves out that belong to one unit, not the whole civilization.
 	unitExtraScores = map[logic.UnitID]float64{
@@ -175,6 +179,8 @@ var (
 		// as none of them changes it: Fletching, Bodkin Arrow, Bracer, Thumb Ring, Parthian Tactics, Chemistry,
 		// about 2000 resources, which the technology saving leaves out as it counts only the cheaper upgrades.
 		logic.EliteConquistador: 0.2,
+		// similar upgrades cost saving as Conquistador
+		logic.EliteArambai: 0.2,
 	}
 
 	// criteria sort the rows in order, the next one breaking ties of the previous.

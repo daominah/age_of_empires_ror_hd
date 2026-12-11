@@ -107,6 +107,8 @@ var Traits = []Trait{
 	{Magyars, cavalryArcherLineUnitIDs, "trained 25% faster", 1},
 	{Britons, []UnitID{MountedCrossbowman, HeavyMountedCrossbowman}, "trained 10% faster at the Archery Range", 1},
 	{Vietnamese, cavalryArcherLineUnitIDs, "Conscription free", 1},
+	{Khitans, cavalryArcherLineUnitIDs, "Heavy Cavalry Archer upgrade available in the Castle Age", 1},
+	{Persians, cavalryArcherLineUnitIDs, "Parthian Tactics available in the Castle Age", 1},
 	// a note without an extra score, as the Cumans extra score would also lift the Elite Kipchak,
 	// which Steppe Husbandry does not speed up
 	{Cumans, cavalryArcherLineUnitIDs, "trained 100% faster after Steppe Husbandry", 1},
