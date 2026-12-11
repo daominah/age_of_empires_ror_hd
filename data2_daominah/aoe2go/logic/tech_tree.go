@@ -56,7 +56,24 @@ const AnyCivilization CivilizationID = -1
 // e.g. ImperialAge for the Hussar, CastleAge for the Elite Skirmisher.
 // A unit without an upgrade technology (e.g. the Scout Cavalry, a unique unit) has no age here.
 func (tree *TechTree) FindUnitAge(civilization Civilization, unitID UnitID) TechID {
-	return tree.findTechnologyAge(civilization.UpgradeTechnologyIDs[unitID], map[TechID]bool{})
+	return tree.findCivilizationTechnologyAge(civilization.ID, civilization.UpgradeTechnologyIDs[unitID])
+}
+
+// EarlierTechnologyAges are the technologies a civilization researches an age earlier than the others,
+// as a civilization bonus the data keeps out of the technology requirements, e.g. the Persians Parthian Tactics.
+var EarlierTechnologyAges = map[CivilizationID]map[TechID]TechID{
+	Bohemians: {Chemistry: CastleAge},
+	Khitans:   {TechHeavyCavalryArcher: CastleAge},
+	Persians:  {ParthianTactics: CastleAge},
+}
+
+// findCivilizationTechnologyAge is the age the civilization can research the technology,
+// with its EarlierTechnologyAges.
+func (tree *TechTree) findCivilizationTechnologyAge(civilizationID CivilizationID, id TechID) TechID {
+	if age, isFound := EarlierTechnologyAges[civilizationID][id]; isFound {
+		return age
+	}
+	return tree.findTechnologyAge(id, map[TechID]bool{})
 }
 
 // findTechnologyAge is the latest age among the technology and the technologies it requires.

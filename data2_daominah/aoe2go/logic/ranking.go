@@ -116,11 +116,18 @@ func NewColumnBonusAttackShort(baseline Row, classes ...ArmorClassLabel) Column 
 // for a line without a column of bonus attacks.
 // The classes every unit of the line has a bonus against are not noted, e.g. Monks for the scout line.
 func NewColumnNoteWithBonusAttack(commonClasses ...ArmorClass) Column {
+	return NewColumnNoteSkippingBonusAttack(func(Row) []ArmorClass { return commonClasses })
+}
+
+// NewColumnNoteSkippingBonusAttack is NewColumnNoteWithBonusAttack
+// with the skipped classes chosen per row,
+// e.g. a bonus that a few units share is noted once under the table instead of on each row.
+func NewColumnNoteSkippingBonusAttack(getSkippedClasses func(row Row) []ArmorClass) Column {
 	return Column{
 		Name:       "Note",
 		IsFootnote: true,
 		Value: func(row Row) string {
-			return joinNotes(FormatCostNote(row), FormatTechnologyCostNote(row), FormatAgeNote(row), FormatBonusAttackNote(row, commonClasses...), FormatTraitNote(row))
+			return joinNotes(FormatCostNote(row), FormatTechnologyCostNote(row), FormatAgeNote(row), FormatBonusAttackNote(row, getSkippedClasses(row)...), FormatTraitNote(row))
 		},
 	}
 }
@@ -260,6 +267,32 @@ func (row Row) FindUnitAtAge(age TechID) Unit {
 	return unit
 }
 
+// FindRowAtAge is the row as the civilization plays it in the age:
+// the last unit of the line available by then, with the steps of that age or before,
+// e.g. the Cavalry Archer with Bloodlines but without Bracer for a Heavy Cavalry Archer row in the Castle Age,
+// the Mangudai for an Elite Mangudai row.
+// It is false if the line is not available in the age yet.
+func (row Row) FindRowAtAge(age TechID) (Row, bool) {
+	candidates := append(slices.Clone(row.EarlierRows), row)
+	for _, result := range slices.Backward(candidates) {
+		if result.AvailableAge > age {
+			continue
+		}
+		result.EarlierRows = nil
+		result.Steps = slices.DeleteFunc(slices.Clone(result.Steps), func(step Step) bool { return step.Age > age })
+		result.Unit = result.BaseUnit.clone()
+		result.UnitWithoutUniqueTechnologies = result.BaseUnit.clone()
+		for _, step := range result.Steps {
+			step.Effect.Apply(&result.Unit)
+			if step.Source != UniqueTechnologies {
+				step.Effect.Apply(&result.UnitWithoutUniqueTechnologies)
+			}
+		}
+		return result, true
+	}
+	return Row{}, false
+}
+
 // FormatCostNote explains a cost changed by a technology to research, empty if none,
 // e.g. "base cost 35f 45g, 80f after Corvinian Army (200f 300g)".
 // Civilization bonuses always apply, so they need no note, e.g. Magyars Hussar 68f.
@@ -365,28 +398,63 @@ func formatSigned(v float64) string {
 func LoadRowsUpgraded(tree *TechTree, line Line) []Row {
 	var rows []Row
 	for _, civilization := range tree.Civilizations {
-		unitID := UnitID(-1)
-		for _, id := range line.UnitIDs {
-			if civilization.UnitIDs[id] {
-				unitID = id
-			}
+		if row, isFound := tree.loadLineRowUpgraded(civilization, line); isFound {
+			rows = append(rows, row)
 		}
-		if _, isFound := tree.Units[unitID]; !isFound {
-			continue
-		}
-		// the Scout Cavalry is class 47 in the data, the effects copied in effect.go use class 12 for the whole line
-		row := tree.loadRowUpgraded(civilization, unitID, line.Class)
-		for _, id := range line.UnitIDs {
-			if id == unitID {
-				break
-			}
-			if _, isFound := tree.Units[id]; isFound && civilization.UnitIDs[id] {
-				row.EarlierRows = append(row.EarlierRows, tree.loadRowUpgraded(civilization, id, line.Class))
-			}
-		}
-		rows = append(rows, row)
 	}
 	return rows
+}
+
+// LoadRowStandard is the row of the line for a standard civilization,
+// with the technologies any civilization can research, without civilization bonuses or unique technologies,
+// so the same unit as LoadUnitUpgraded, plus the earlier rows and the steps,
+// e.g. a baseline that FindRowAtAge can also take back to the Castle Age.
+func LoadRowStandard(tree *TechTree, line Line) Row {
+	standard := Civilization{
+		ID: AnyCivilization, Name: "Standard",
+		UnitIDs: map[UnitID]bool{}, TechnologyIDs: map[TechID]bool{}, UpgradeTechnologyIDs: map[UnitID]TechID{},
+	}
+	for id, technology := range tree.Technologies {
+		if technology.CivilizationID == AnyCivilization && !TechnologyEffects[id].IsUniqueTechnology {
+			standard.TechnologyIDs[id] = true
+		}
+	}
+	for _, unitID := range line.UnitIDs {
+		standard.UnitIDs[unitID] = true
+		// the upgrade technology is the same for every civilization that has the unit
+		for _, civilization := range tree.Civilizations {
+			if id, isFound := civilization.UpgradeTechnologyIDs[unitID]; isFound {
+				standard.UpgradeTechnologyIDs[unitID] = id
+				break
+			}
+		}
+	}
+	row, _ := tree.loadLineRowUpgraded(standard, line)
+	return row
+}
+
+// loadLineRowUpgraded is the row of the last unit of the line the civilization has, false if none.
+func (tree *TechTree) loadLineRowUpgraded(civilization Civilization, line Line) (Row, bool) {
+	unitID := UnitID(-1)
+	for _, id := range line.UnitIDs {
+		if civilization.UnitIDs[id] {
+			unitID = id
+		}
+	}
+	if _, isFound := tree.Units[unitID]; !isFound {
+		return Row{}, false
+	}
+	// the Scout Cavalry is class 47 in the data, the effects copied in effect.go use class 12 for the whole line
+	row := tree.loadRowUpgraded(civilization, unitID, line.Class)
+	for _, id := range line.UnitIDs {
+		if id == unitID {
+			break
+		}
+		if _, isFound := tree.Units[id]; isFound && civilization.UnitIDs[id] {
+			row.EarlierRows = append(row.EarlierRows, tree.loadRowUpgraded(civilization, id, line.Class))
+		}
+	}
+	return row, true
 }
 
 // loadRowUpgraded is the unit of the civilization
@@ -421,7 +489,7 @@ func (tree *TechTree) loadRowUpgraded(civilization Civilization, unitID UnitID, 
 		}
 		row.Steps = append(row.Steps, Step{
 			Name: name, Technology: technology, Source: source,
-			Age: tree.findTechnologyAge(technology.ID, map[TechID]bool{}), Effect: effect,
+			Age: tree.findCivilizationTechnologyAge(civilization.ID, technology.ID), Effect: effect,
 			UnitBefore: before, UnitAfter: unit.clone(),
 		})
 	}

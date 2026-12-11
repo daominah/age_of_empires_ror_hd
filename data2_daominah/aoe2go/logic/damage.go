@@ -10,7 +10,7 @@ func CalculateDamagePerHit(attacker Unit, target Unit) float64 {
 
 // CalculateShotDamage is the damage of one shot on the target:
 // the damage of the main arrow plus the damage of each extra arrow, all assumed to hit.
-// Each arrow deals the sum over the armor classes of both of attack minus armor (not below 0), at least 1,
+// Each arrow deals the sum over the armor classes of both of attack minus armor (not below 0 unless the attack is negative), at least 1,
 // so against a high armor like a Battering Ram a Maya skirmisher deals 2 instead of 1,
 // e.g. a Maya Elite Skirmisher with Hul'che Javelineers throws one javelin of attack 7 and one of attack 1.
 // A shot that ignores armor deals each attack in full, e.g. the Rocket Cart,
@@ -50,6 +50,11 @@ func calculateProjectileDamage(attacks map[ArmorClass]float64, target Unit, isIg
 			armor = 0
 		}
 		classDamage := math.Max(0, attack-armor)
+		if attack < 0 {
+			// a negative bonus attack takes away from the other classes, as the game uses it to cancel a bonus,
+			// e.g. the Japanese cavalry archers +2 vs Archers and -2 vs Skirmishers.
+			classDamage = attack - armor
+		}
 		if class != ArmorClassMelee && class != ArmorClassPierce {
 			classDamage *= 1 - target.BonusDamageResistance
 		}

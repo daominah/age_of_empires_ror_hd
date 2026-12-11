@@ -98,6 +98,22 @@ func NewCriterionTankVs(attacker Unit) Criterion {
 	}
 }
 
+// NewCriterionTankPerCostVs is NewCriterionTankVs per 100 resources of the row unit cost,
+// with food and gold weighted as they are harder to gather than wood,
+// so a cheaper unit survives more per resource spent,
+// e.g. the Huns Heavy Cavalry Archer (32w 48g).
+func NewCriterionTankPerCostVs(attacker Unit, foodRate float64, goldRate float64) Criterion {
+	return Criterion{
+		Name: "Tank vs " + attacker.Name + " per cost",
+		Value: func(r Row) float64 {
+			cost := r.Unit.Cost.Wood + r.Unit.Cost.Food*foodRate + r.Unit.Cost.Gold*goldRate
+			// a unit without cost counts as 1 resource
+			return float64(CalculateHitsToKill(attacker, r.Unit)) * 100 / math.Max(1, cost)
+		},
+		IsHigherBetter: true,
+	}
+}
+
 // NewCriterionTankVsBeforeUniqueTechnologies is NewCriterionTankVs on the unit without its unique technologies,
 // to rank a strength from a unique technology below the same strength for free,
 // e.g. Turks above Tatars (Silk Armor).
@@ -326,6 +342,24 @@ func NewCriterionWithUnitExtraScores(criterion Criterion, extraScores map[UnitID
 	}
 }
 
+// NewCriterionAtAge is the criterion of the row as the civilization plays it in the age, see Row.FindRowAtAge,
+// so a technology of an earlier age counts for the whole age it is missing or available early,
+// e.g. Bloodlines missing for the whole Castle Age, Persians Parthian Tactics in the Castle Age.
+// A row not available in the age yet gets the unavailableValue.
+func NewCriterionAtAge(criterion Criterion, age TechID, unavailableValue float64) Criterion {
+	return Criterion{
+		Name: criterion.Name + " in the " + AgeNames[age],
+		Value: func(r Row) float64 {
+			rowAtAge, isAvailable := r.FindRowAtAge(age)
+			if !isAvailable {
+				return unavailableValue
+			}
+			return criterion.Value(rowAtAge)
+		},
+		IsHigherBetter: criterion.IsHigherBetter,
+	}
+}
+
 // WeightedCriterion is a criterion in a NewCriterionWeightedSum.
 type WeightedCriterion struct {
 	Criterion Criterion
@@ -341,6 +375,9 @@ type WeightedCriterion struct {
 	// e.g. 0.5 counts anything more than 50% better as 50% better,
 	// so one stat far from the baseline does not decide the rank alone, e.g. the Elite War Wagon tank.
 	Limit float64
+	// LimitIfWorse replaces the Limit when the row is worse than the baseline, 0 to keep the Limit,
+	// e.g. a missing Castle Age upgrade hurts the whole age, while a strong Castle Age unit is replaced later.
+	LimitIfWorse float64
 }
 
 // NewCriterionWeightedSum is the sum of the criteria values compared to the baseline row, more is better.
@@ -373,7 +410,14 @@ func NewCriterionWeightedSum(name string, baseline Row, terms []WeightedCriterio
 					better = -better
 				}
 				if term.Limit > 0 {
-					better = math.Max(-term.Limit, math.Min(term.Limit, better))
+					better = math.Min(term.Limit, better)
+				}
+				limitIfWorse := term.Limit
+				if term.LimitIfWorse > 0 {
+					limitIfWorse = term.LimitIfWorse
+				}
+				if limitIfWorse > 0 {
+					better = math.Max(-limitIfWorse, better)
 				}
 				weight := weights[i]
 				if better < 0 && term.WeightIfWorse != 0 {

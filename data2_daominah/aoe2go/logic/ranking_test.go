@@ -544,6 +544,31 @@ func TestNewCriterionWeightedSum_Limit(t *testing.T) {
 	}
 }
 
+func TestNewCriterionWeightedSum_LimitIfWorse(t *testing.T) {
+	// GIVEN a baseline unit of range 7, and a score of the range capped at +25% if better, -50% if worse
+	baseline := NewRowFromUnit(Unit{Range: 7})
+	score := NewCriterionWeightedSum("Score", baseline,
+		[]WeightedCriterion{{Criterion: CriterionRange, Weight: 2, Limit: 0.25, LimitIfWorse: 0.5}})
+
+	for _, c := range []struct {
+		rangeTiles float64
+		want       float64
+	}{
+		// 200% better counts as 25% better, worth 0.25 * 2
+		{21, 0.5},
+		// 100% worse counts as 50% worse, worth -0.5 * 2
+		{0, -1},
+	} {
+		// WHEN a unit is far better or far worse than the baseline
+		got := score.Value(NewRowFromUnit(Unit{Range: c.rangeTiles}))
+
+		// THEN each side is capped by its own limit
+		if math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("range %v: got %v, want %v", c.rangeTiles, got, c.want)
+		}
+	}
+}
+
 func TestNewCriterionWeightedSum_WeightIfWorse(t *testing.T) {
 	// GIVEN a baseline unit of range 7, and a score where a range below it counts twice as much
 	baseline := NewRowFromUnit(Unit{Range: 7})
@@ -598,5 +623,116 @@ func TestCalculateHitsToKill_BonusDamageResistance(t *testing.T) {
 		if math.Abs(damage-c.wantDamage) > 1e-9 || hits != c.wantHits {
 			t.Errorf("%v: got damage %v hits %v, want damage %v hits %v", c.civilization, damage, hits, c.wantDamage, c.wantHits)
 		}
+	}
+}
+
+func TestFindRowAtAge_CastleAge(t *testing.T) {
+	// GIVEN the fully upgraded cavalry archer line of each civilization, and the standard one
+	tree, err := ParseTechTree(data.Civilizations, data.Units, data.Technologies, ParseGameStrings(data.GameStringsEnglish))
+	if err != nil {
+		t.Fatalf("error ParseTechTree: %v", err)
+	}
+	line := Line{UnitIDs: []UnitID{CavalryArcher, HeavyCavalryArcher}, Class: ClassCavalryArcher}
+	byCivilization := map[CivilizationID]Row{}
+	for _, row := range LoadRowsUpgraded(tree, line) {
+		byCivilization[row.CivilizationID] = row
+	}
+	byCivilization[AnyCivilization] = LoadRowStandard(tree, line)
+	for _, row := range LoadRowsUpgraded(tree, Line{UnitIDs: []UnitID{Mangudai, EliteMangudai}, Class: ClassCavalryArcher}) {
+		byCivilization[row.CivilizationID] = row
+	}
+
+	for _, c := range []struct {
+		civilization CivilizationID
+		unit         string
+		hp           float64 // shown in game
+		meleeArmor   float64
+		pierceArmor  float64
+		rangeTiles   float64
+	}{
+		// Bloodlines, the two Castle Age archer armors, no Bracer yet
+		{AnyCivilization, "Cavalry Archer", 70, 2, 2, 6},
+		// no Bloodlines
+		{Byzantines, "Cavalry Archer", 50, 2, 2, 6},
+		// Parthian Tactics in the Castle Age: +1 melee and +2 pierce armor
+		{Persians, "Cavalry Archer", 70, 3, 4, 6},
+		// the Heavy Cavalry Archer upgrade in the Castle Age, no Bloodlines
+		{Khitans, "Heavy Cavalry Archer", 60, 3, 2, 6},
+		// the Elite Mangudai upgrade is an Imperial Age technology
+		{Mongols, "Mangudai", 80, 2, 2, 6},
+	} {
+		// WHEN the row is taken back to the Castle Age
+		row, isAvailable := byCivilization[c.civilization].FindRowAtAge(CastleAge)
+
+		// THEN it is the unit of the line the civilization plays in the Castle Age, with the Castle Age upgrades only
+		u := row.Unit
+		if !isAvailable || u.Name != c.unit || GetShownHP(u) != c.hp ||
+			u.Armors[ArmorClassMelee] != c.meleeArmor || u.Armors[ArmorClassPierce] != c.pierceArmor || u.Range != c.rangeTiles {
+			t.Errorf("%v: got available %v %v HP %v armor %v/%v range %v, want %+v", c.civilization, isAvailable,
+				u.Name, GetShownHP(u), u.Armors[ArmorClassMelee], u.Armors[ArmorClassPierce], u.Range, c)
+		}
+	}
+}
+
+func TestLoadRowStandard(t *testing.T) {
+	// GIVEN the embedded game data
+	tree, err := ParseTechTree(data.Civilizations, data.Units, data.Technologies, ParseGameStrings(data.GameStringsEnglish))
+	if err != nil {
+		t.Fatalf("error ParseTechTree: %v", err)
+	}
+
+	// WHEN the standard row of the cavalry archer line is loaded
+	row := LoadRowStandard(tree, Line{UnitIDs: []UnitID{CavalryArcher, HeavyCavalryArcher}, Class: ClassCavalryArcher})
+
+	// THEN its unit is the standard fully upgraded unit, available in the Imperial Age
+	want := tree.LoadUnitUpgraded(HeavyCavalryArcher)
+	if GetShownHP(row.Unit) != GetShownHP(want) || row.Unit.ReloadTime != want.ReloadTime || row.Unit.Range != want.Range ||
+		row.Unit.Armors[ArmorClassPierce] != want.Armors[ArmorClassPierce] || row.AvailableAge != ImperialAge {
+		t.Errorf("got HP %v reload %v range %v pierce armor %v age %v, want HP %v reload %v range %v pierce armor %v age %v",
+			GetShownHP(row.Unit), row.Unit.ReloadTime, row.Unit.Range, row.Unit.Armors[ArmorClassPierce], row.AvailableAge,
+			GetShownHP(want), want.ReloadTime, want.Range, want.Armors[ArmorClassPierce], ImperialAge)
+	}
+}
+
+func TestNewCriterionAtAge(t *testing.T) {
+	// GIVEN a criterion of the HP, and a line that starts in the Imperial Age
+	hp := Criterion{Name: "HP", Value: func(r Row) float64 { return r.Unit.HP }, IsHigherBetter: true}
+	criterion := NewCriterionAtAge(hp, CastleAge, -1)
+	imperialOnly := Row{AvailableAge: ImperialAge, Unit: Unit{HP: 100}}
+
+	// WHEN the row has no unit in the Castle Age
+	value := criterion.Value(imperialOnly)
+
+	// THEN it gets the unavailable value
+	if value != -1 || criterion.Name != "HP in the Castle Age" {
+		t.Errorf("got %v %q, want -1 %q", value, criterion.Name, "HP in the Castle Age")
+	}
+}
+
+func TestCalculateDamagePerHit_NegativeBonusAttack(t *testing.T) {
+	// GIVEN the Japanese Heavy Cavalry Archer, +2 vs Archers but not vs Skirmishers,
+	// and a standard one
+	tree, err := ParseTechTree(data.Civilizations, data.Units, data.Technologies, ParseGameStrings(data.GameStringsEnglish))
+	if err != nil {
+		t.Fatalf("error ParseTechTree: %v", err)
+	}
+	line := Line{UnitIDs: []UnitID{CavalryArcher, HeavyCavalryArcher}, Class: ClassCavalryArcher}
+	var japanese Unit
+	for _, row := range LoadRowsUpgraded(tree, line) {
+		if row.CivilizationID == Japanese {
+			japanese = row.Unit
+		}
+	}
+	standard := tree.LoadUnitUpgraded(HeavyCavalryArcher)
+	skirmisher := tree.LoadUnitUpgraded(EliteSkirmisher)
+	arbalester := tree.LoadUnitUpgraded(Arbalester)
+
+	// WHEN each shoots an Elite Skirmisher and an Arbalester
+	// THEN the Japanese deal the standard damage to the Elite Skirmisher, and 2 more to the Arbalester
+	if got, want := CalculateDamagePerHit(japanese, skirmisher), CalculateDamagePerHit(standard, skirmisher); got != want {
+		t.Errorf("vs Elite Skirmisher: got %v, want %v", got, want)
+	}
+	if got, want := CalculateDamagePerHit(japanese, arbalester), CalculateDamagePerHit(standard, arbalester)+2; got != want {
+		t.Errorf("vs Arbalester: got %v, want %v", got, want)
 	}
 }

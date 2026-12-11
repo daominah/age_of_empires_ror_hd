@@ -3,10 +3,13 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
+	"strings"
 
 	"github.com/daominah/age_of_empires_ror_hd/data2_daominah/aoe2go/data"
 	"github.com/daominah/age_of_empires_ror_hd/data2_daominah/aoe2go/logic"
@@ -21,13 +24,18 @@ var (
 		UnitIDs: []logic.UnitID{logic.CavalryArcher, logic.HeavyCavalryArcher},
 		Class:   logic.ClassCavalryArcher,
 	}
+	// mountedCrossbowmanLine is in the extraLines, and has its own Castle Age baseline.
+	mountedCrossbowmanLine = logic.Line{
+		UnitIDs: []logic.UnitID{logic.MountedCrossbowman, logic.HeavyMountedCrossbowman},
+		Class:   logic.ClassCavalryArcher,
+	}
 	// extraLines add a row for civilizations with a unit that plays like the cavalry archer line,
 	// so they can have 2 rows, e.g. Mongols Heavy Cavalry Archer and Elite Mangudai.
 	// Units of the Cavalry Archer class left out on purpose:
 	//   - the Elephant Archer: too slow to kite.
 	//   - the Genitour: it costs no gold and deals low damage, a trash unit.
 	extraLines = []logic.Line{
-		{UnitIDs: []logic.UnitID{logic.MountedCrossbowman, logic.HeavyMountedCrossbowman}, Class: logic.ClassCavalryArcher},
+		mountedCrossbowmanLine,
 		{UnitIDs: []logic.UnitID{logic.Mangudai, logic.EliteMangudai}, Class: logic.ClassCavalryArcher},
 		{UnitIDs: []logic.UnitID{logic.CamelArcher, logic.EliteCamelArcher}, Class: logic.ClassCavalryArcher},
 		{UnitIDs: []logic.UnitID{logic.XianbeiRaider}, Class: logic.ClassCavalryArcher},
@@ -66,85 +74,86 @@ var (
 
 	// baseline is a standard fully upgraded Heavy Cavalry Archer, the 100% of each score weight:
 	// attack 7+4, reload 1.8, range 7, speed 1.54, attack delay 0.9, 60 gold.
-	baseline = logic.NewRowFromUnit(tree.LoadUnitUpgraded(logic.HeavyCavalryArcher))
+	baseline = logic.LoadRowStandard(tree, cavalryArcherLine)
+	// castleAgeBaseline is the baseline as it is in the Castle Age, a standard Cavalry Archer
+	// with the Castle Age upgrades (Bloodlines, Thumb Ring, Bodkin Arrow, Leather Archer Armor):
+	// 70 HP, armor 2/2, range 6.
+	castleAgeBaseline, _ = baseline.FindRowAtAge(logic.CastleAge)
+	// castleAgeMountedCrossbowmanBaseline is the Castle Age baseline of the Mounted Crossbowman rows,
+	// a standard Mounted Crossbowman with the Castle Age upgrades: 65 HP, armor 4/2, 65 gold.
+	castleAgeMountedCrossbowmanBaseline, _ = logic.LoadRowStandard(tree, mountedCrossbowmanLine).FindRowAtAge(logic.CastleAge)
 
 	// scoreWeights are the stats of the score, each weight is the score of that stat 100% better than the baseline.
 	// A weight of 0 is 1 for the last stat and 4 times the next one for each stat above it.
-	//   - Damage vs the Hussar, and per gold: the main job, killing the raiders that hunt cavalry archers,
-	//     so a cheap unit with a weaker shot can still pay off, e.g. the Xianbei Raider (35 gold).
-	//     The cap keeps a big bonus vs Cavalry from deciding alone,
-	//     e.g. the Elite Mameluke +12 vs Cavalry, a melee attack 4 times the baseline damage with range 3,
-	//     while the best real cavalry archer stays below it, e.g. the Elite Conquistador.
-	//   - Range: a tile less costs more than a tile more gains, as a shorter range has to walk into the others to fight,
-	//     e.g. the Magyars range 8 gains, the Elite Kipchak range 6 loses more, despite its cheap gold and its speed.
-	//     Range 8 makes up for most of the slowness of the Heavy Mounted Crossbowman, e.g. the Danes and the Saxons.
-	//     The cap keeps a very short range from burying a strong unit, e.g. the Elite Mameluke range 3,
-	//     while the range 5 units lose in full, e.g. the Elite Jarl, the Elite Arambai.
-	//   - Kite time vs the Halberdier: the seconds per shot to stop for the attack delay, fire,
-	//     and win back the gap on its counter, attack delay × speed / (speed - 1.1), 3.14 seconds for the baseline.
-	//     It combines the attack delay and the speed, e.g. the Elite Mangudai (delay 0.5) 1.74 seconds,
-	//     the Elite Ratha (delay 0.62, speed 1.43) 2.69 seconds, its short delay makes up for its speed.
-	//     A speed near the Halberdier hurts a lot, e.g. the Elite War Wagon (delay 1, speed 1.32) 5.98 seconds.
-	//     The cap keeps the slowest units from losing without end at the bottom,
-	//     e.g. the Castle Age Mounted Crossbowman (speed 1.25) 7.58 seconds.
-	//   - Speed deficit vs the Knight: how much slower than a Knight, which then forces the fight,
-	//     a straight line so a bit slower loses a little, much slower a lot,
-	//     e.g. the Elite Ratha (1.43) 0.055 slower, a melee tank that rarely needs to run,
-	//     the Elite War Wagon (1.32) 0.165 slower, three times the Ratha.
-	//     A unit faster than the Knight loses nothing, e.g. the Elite Bolas Rider (1.5).
-	//   - Damage vs the baseline, small on purpose: the cavalry archer mirror mostly breaks ties,
-	//     e.g. the Japanese +2 vs Archers.
-	//     The cap is higher than the damage vs the Hussar, so a unit built to beat cavalry archers still stands out,
-	//     e.g. the Elite Camel Archer +6 vs Cavalry Archers, the Elite Mameluke +12 vs Cavalry,
-	//     while a strong all-round shot does not, e.g. the Elite Jarl.
-	//   - Tank vs the baseline: HP and pierce armor together, vs other archers,
-	//     e.g. the Tatars +1 pierce armor, the Turks +20 HP, the Khitans without Bloodlines (60 HP).
-	//     It is weighted so a tanky Heavy Cavalry Archer beats a cheap fragile unit,
-	//     e.g. the Turks (20 hits to kill) above the Elite Bolas Rider (13 hits).
-	//     The cap keeps a huge tank from deciding alone, as nobody fights it with cavalry archers,
-	//     e.g. the Elite War Wagon (200 HP).
-	//   - Tank vs the Hussar, small: HP and melee armor vs the raiders that hunt cavalry archers,
-	//     the baseline needs 14 hits to die, e.g. the Xianbei Raider (melee armor 8) 20 hits, the Elite War Wagon 25 hits.
-	//   - Tank vs the Elite Skirmisher: HP and pierce armor vs the main counter,
-	//     the baseline needs 12 hits to die, e.g. the Tatars 14 hits, without Parthian Tactics 9 hits,
-	//     the Bohemians Mounted Crossbowman 5 hits.
-	//     Being worse hurts a bit more than being better helps, but both stay small, as the other tank stats count it too.
-	//     The cap is high so the tanky units still rank among themselves, e.g. the Elite Ratha 23 hits, the Elite Mameluke 20 hits,
-	//     yet a unit outside the Archers class cannot decide alone, as the Skirmisher bonus attack misses it,
-	//     e.g. the Elite Jarl 53 hits.
-	//   - Wood and food cost, small and capped: the gold is already in the damage per gold,
-	//     and cheap wood helps a little only, e.g. the Koreans Heavy Cavalry Archer (20w).
-	//     Food counts more than wood, as the farms gather slower,
-	//     so a unit paying food is not free of the other resources, e.g. the Elite Mameluke (55f), the Elite Jarl (75f).
-	//     The cap keeps a small base of wood from swinging the score, e.g. the Elite War Wagon (100w).
-	//   - Technology saving, small: free or cheaper upgrades break the ties of the combat,
-	//     e.g. the Tatars (Parthian Tactics and Thumb Ring free) vs the Turks (Chemistry free),
-	//     as the two tie head to head: 20 hits each, Sipahi HP vs Silk Armor.
-	//   - Thumb Ring, small: the stats leave out its accuracy, as the miss chance depends on the distance,
-	//     a close target gets hit most of the time even without it.
-	//     Free Thumb Ring helps, as cavalry archers hit well from the first one in the Castle Age, e.g. the Tatars.
-	//     Without Thumb Ring the line misses more at full range, e.g. the Khmer, the Goths, the Mounted Crossbowman of the Vikings.
-	//   - Damage vs the Trebuchet and vs the Siege Ram, the Trebuchet more as the more common raid target:
-	//     the minimum 1 damage per arrow counts the arrows per second and the bonus attack,
-	//     e.g. the Elite Mangudai +5 vs Siege Weapons, the Elite Kipchak several arrows each shot,
-	//     the Xianbei Raider charged volley of 6 arrows every 30 seconds, the Heavy Mounted Crossbowman reload 2.25.
-	//     The cap is high so a big bonus vs Siege Weapons stands out from several arrows.
 	scoreWeights = []logic.WeightedCriterion{
+		// Damage vs the Hussar, and per gold: the main job, killing the raiders that hunt cavalry archers,
+		// per gold so a cheap weaker shot pays off, capped so a big bonus vs Cavalry does not decide alone,
+		// e.g. the Xianbei Raider (35 gold), the Elite Mameluke +12 vs Cavalry at the cap.
 		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(hussar), Weight: 1.6, Limit: 1},
 		{Criterion: logic.NewCriterionDamagePerTwoSecondsPer100GoldVs(hussar), Weight: 2, Limit: 1},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(baseline.Unit), Weight: 1, Limit: 2},
+		// Damage vs the baseline, small: the cavalry archer mirror mostly breaks ties,
+		// with a higher cap so a unit built to beat cavalry archers still stands out,
+		// e.g. the Elite Camel Archer +6 vs Cavalry Archers.
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(baseline.Unit), Weight: 1, Limit: 1.2},
+		// Damage vs the Elite Skirmisher, small: picking off the main counter when it gets close,
+		// its pierce armor punishes weak arrows, capped so a melee hit does not decide alone,
+		// e.g. the Elite Mangudai 5.6 vs the baseline 3.33, the Elite Bolas Rider 1.19, the Elite Jarl 11 at the cap.
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(eliteSkirmisher), Weight: 0.2, Limit: 2},
+		// Range: a tile less costs more than a tile more gains, as a shorter range has to walk in to fight,
+		// capped so a very short range does not bury a strong unit,
+		// e.g. the Magyars range 8 gains, the Elite Jarl range 5 loses in full, the Elite Mameluke range 3 at the cap.
 		{Criterion: logic.CriterionRange, Weight: 10, WeightIfWorse: 15, Limit: 0.4},
-		{Criterion: logic.NewCriterionKiteTimeVs(halberdier), Weight: 1, Limit: 1},
+		// Kite time vs the Halberdier: seconds per shot to stop, fire and win back the gap,
+		// attack delay × speed / (speed - 1.1), capped so the slowest units do not lose without end,
+		// e.g. the baseline 3.14 seconds, the Elite Mangudai 1.74, the Elite War Wagon 5.98.
+		{Criterion: logic.NewCriterionKiteTimeVs(halberdier), Weight: 0.8, Limit: 1},
+		// Speed deficit vs the Knight: how much slower than a Knight, which then forces the fight,
+		// a straight line, and a unit faster than the Knight loses nothing,
+		// e.g. the Elite Ratha (1.43) 0.055 slower, the Elite War Wagon (1.32) three times that.
 		{Criterion: logic.NewCriterionSpeedDeficitVs(knight), Weight: 5},
-		{Criterion: logic.NewCriterionTankVs(baseline.Unit), Weight: 1.5, Limit: 0.5},
+		// Tank vs the baseline per cost: HP and pierce armor vs other archers, per cost as more units survive longer,
+		// gold counts 3 times and food 1.5 times as much as wood; the cap keeps a huge tank from deciding alone,
+		// e.g. the Turks +20 HP, the Huns (32w 48g), the Elite War Wagon (200 HP) at the cap.
+		{Criterion: logic.NewCriterionTankPerCostVs(baseline.Unit, 1.5, 3), Weight: 1.5, Limit: 0.5},
+		// Tank vs the Elite Skirmisher: HP and pierce armor vs the main counter, worse hurts a bit more than better helps,
+		// with a high cap so the tanky units still rank among themselves,
+		// e.g. the baseline 12 hits to die, the Tatars 14, the Elite Ratha 23, the Elite Jarl 53.
 		{Criterion: logic.NewCriterionTankVs(eliteSkirmisher), Weight: 0.2, WeightIfWorse: 0.3, Limit: 1},
+		// Tank vs the Hussar, small: HP and melee armor vs the raiders that hunt cavalry archers,
+		// e.g. the baseline 14 hits to die, the Xianbei Raider (melee armor 8) 20 hits.
 		{Criterion: logic.NewCriterionTankVs(hussar), Weight: 0.3, Limit: 0.5},
+		// Wood and food cost, small and capped: the gold is already in the damage per gold,
+		// and food counts more than wood, as the farms gather slower,
+		// e.g. the Koreans Heavy Cavalry Archer (20w), the Elite Mameluke (55f).
 		{Criterion: logic.NewCriterionWoodAndFoodCost(1.5), Weight: 0.1, Limit: 0.5},
+		// Technology saving, small: free or cheaper upgrades break the ties of the combat,
+		// e.g. the Tatars (Parthian Tactics and Thumb Ring free) vs the Turks (Chemistry free).
 		{Criterion: logic.CriterionTechnologySaving, Weight: 0.1},
+		// Thumb Ring, small: the stats leave out its accuracy, free helps from the first unit in the Castle Age,
+		// and without it the line misses more at full range,
+		// e.g. the Tatars free, the Khmer and the Goths without it.
 		{Criterion: logic.NewCriterionFreeTechnology(logic.ThumbRing), Weight: 0.8},
-		{Criterion: logic.NewCriterionMissingTechnology(logic.ThumbRing), Weight: 0.3},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(trebuchet), Weight: 0.1, Limit: 5},
-		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(siegeRam), Weight: 0.05, Limit: 5},
+		{Criterion: logic.NewCriterionMissingTechnology(logic.ThumbRing), Weight: 0.2},
+		// Damage vs the Trebuchet and the Siege Ram, which cavalry archers raid: the minimum 1 damage per arrow
+		// counts the arrows per second and the bonus attack, with a high cap so a big bonus stands out,
+		// e.g. the Elite Mangudai +5 vs Siege Weapons, the Elite Kipchak several arrows each shot.
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(trebuchet), Weight: 0.14, Limit: 5},
+		{Criterion: logic.NewCriterionDamagePerTwoSecondsVs(siegeRam), Weight: 0.07, Limit: 5},
+		// Castle Age score: a Castle Age upgrade missing or early counts again, as it lasts the whole age,
+		// capped lower when better, as a strong Castle Age unit is replaced later; the Mounted Crossbowman vs its own standard,
+		// e.g. Bloodlines missing, the Persians Parthian Tactics in the Castle Age.
+		{Criterion: newCriterionByMountedCrossbowman(
+			logic.NewCriterionAtAge(logic.NewCriterionWeightedSum("Castle Age score", castleAgeBaseline, castleAgeScoreWeights), logic.CastleAge, -1),
+			logic.NewCriterionAtAge(logic.NewCriterionWeightedSum("Castle Age score", castleAgeMountedCrossbowmanBaseline, castleAgeScoreWeights), logic.CastleAge, -1),
+		), Weight: 1, Limit: 0.25, LimitIfWorse: 0.5},
+	}
+	// castleAgeScoreWeights score the unit of the line in the Castle Age vs the castleAgeBaseline,
+	// or vs the castleAgeMountedCrossbowmanBaseline for the Mounted Crossbowman,
+	// by the tank per cost only, e.g. the Cavalry Archer without Bloodlines (50 HP), the Turks (90 HP), the Persians armor 3/4.
+	// The damage is left out: its main Castle Age difference is Thumb Ring, which matters little that early,
+	// and the Mounted Crossbowman is weaker vs cavalry archers but good vs the Scorpion, the Castle Age soft counter.
+	castleAgeScoreWeights = []logic.WeightedCriterion{
+		{Criterion: logic.NewCriterionTankPerCostVs(castleAgeBaseline.Unit, 1.5, 3), Weight: 2, Limit: 0.5},
 	}
 
 	// extraScores are the strengths the score leaves out.
@@ -154,24 +163,27 @@ var (
 		// as the Ratha needs 34 hits of the baseline to die, more than twice the baseline.
 		// The Bengalis rank only the Ratha here, so the score of the civilization is the score of the Ratha.
 		logic.Bengalis: 0.3,
+		// the Archery Range works 10% faster, so the Heavy Mounted Crossbowman is trained faster
+		logic.Britons: 0.05,
+		// Steppe Husbandry: cavalry archers trained 100% faster,
+		// but it is researched at the Castle, so it comes late and the faster training helps little
+		logic.Cumans: 0.05,
+		// regeneration 14 HP per minute, free from the civilization bonus,
+		// heals the cavalry archers that survive between fights, as they rarely die in a fight they kite well;
+		// and Aznauri Cavalry population space -20%, so a bigger army.
+		logic.Georgians: 0.75,
+		// the Heavy Cavalry Archer upgrade is available in the Castle Age
+		logic.Khitans: 0.1,
+		// trained 25% faster, so the army grows faster
+		logic.Magyars: 0.2,
+		// Parthian Tactics in the Castle Age: +1/+2 armor earlier, good for an all-in
+		logic.Persians: 1.2,
 		// +50% damage from higher elevation instead of the normal +25%,
 		// and a cavalry archer is fast enough to pick the high ground for its fights;
 		// and +2 line of sight, to spot the enemy army first while kiting.
 		logic.Tatars: 0.4,
-		// trained 25% faster, so the army grows faster
-		logic.Magyars: 0.3,
-		// the Archery Range works 10% faster, so the Heavy Mounted Crossbowman is trained faster
-		logic.Britons: 0.05,
 		// Conscription free, so the Archery Range works 33% faster early Imperial Age
 		logic.Vietnamese: 0.02,
-		// regeneration 14 HP per minute, free from the civilization bonus,
-		// heals the cavalry archers that survive between fights, as they rarely die in a fight they kite well;
-		// and Aznauri Cavalry population space -20%, so a bigger army.
-		logic.Georgians: 0.6,
-		// the Heavy Cavalry Archer upgrade is available in the Castle Age
-		logic.Khitans: 0.1,
-		// Parthian Tactics is available in the Castle Age, +1 melee and +2 pierce armor earlier
-		logic.Persians: 0.2,
 	}
 	// unitExtraScores are the strengths the score leaves out that belong to one unit, not the whole civilization.
 	unitExtraScores = map[logic.UnitID]float64{
@@ -198,6 +210,19 @@ var (
 		logic.CriterionTraitWeightSum,
 	}
 
+	// bonusAttackColumnClasses are the bonus attacks that matter for a cavalry archer,
+	// shown in their own column, so the note skips them:
+	// vs the Hussar, vs the other cavalry archers,
+	// a Heavy Cavalry Archer being both an archer and a cavalry archer,
+	// and vs siege weapons and rams, which cavalry archers raid.
+	bonusAttackColumnClasses = []logic.ArmorClassLabel{
+		{Class: logic.ArmorClassCavalry, Label: "Cav"},
+		{Class: logic.ArmorClassArchers, Label: "Archers"},
+		{Class: logic.ArmorClassCavalryArchers, Label: "CavArcher"},
+		{Class: logic.ArmorClassSiegeWeapons, Label: "Siege"},
+		{Class: logic.ArmorClassRams, Label: "Ram"},
+	}
+
 	// columns of the output table, after the rank, civilization and unit,
 	// apart from the criteria: a criterion sorts without a column of its own.
 	columns = []logic.Column{
@@ -207,16 +232,7 @@ var (
 		// a range unit shows its offense first
 		logic.ColumnRange,
 		logic.ColumnAttack,
-		// the bonus attacks that matter for a cavalry archer: vs the Hussar, vs the other cavalry archers,
-		// a Heavy Cavalry Archer being both an archer and a cavalry archer,
-		// and vs siege weapons and rams, which cavalry archers raid
-		logic.NewColumnBonusAttackShort(baseline,
-			logic.ArmorClassLabel{Class: logic.ArmorClassCavalry, Label: "Cav"},
-			logic.ArmorClassLabel{Class: logic.ArmorClassArchers, Label: "Archers"},
-			logic.ArmorClassLabel{Class: logic.ArmorClassCavalryArchers, Label: "CavArcher"},
-			logic.ArmorClassLabel{Class: logic.ArmorClassSiegeWeapons, Label: "Siege"},
-			logic.ArmorClassLabel{Class: logic.ArmorClassRams, Label: "Ram"},
-		),
+		logic.NewColumnBonusAttackShort(baseline, bonusAttackColumnClasses...),
 		logic.ColumnReloadTime,
 		// seconds from the start of the attack to the shot, lower is better
 		logic.ColumnAttackDelay,
@@ -228,8 +244,10 @@ var (
 		logic.NewColumnFromCriterionNamed("SkirmHits", logic.NewCriterionTankVs(eliteSkirmisher)),
 		logic.ColumnCost,
 		logic.ColumnSpeed,
-		// the bonus attack vs Spearmen is common to the line (Parthian Tactics), so it is not noted
-		logic.NewColumnNoteWithBonusAttack(logic.ArmorClassSpearmen),
+		// the note skips the bonus attacks of the BonusATK column,
+		// the bonus vs Spearmen, common to the line (Parthian Tactics),
+		// and the Cranequins bonus vs Infantry, noted once under the table
+		logic.NewColumnNoteSkippingBonusAttack(getSkippedBonusClasses),
 	}
 )
 
@@ -239,13 +257,65 @@ func main() {
 		rows = append(rows, logic.LoadRowsUpgraded(tree, line)...)
 	}
 	logic.SortRows(rows, criteria)
-	table := logic.RenderMarkdownTable(rows, columns)
+	table := logic.RenderMarkdownTable(rows, columns) + formatCranequinsNote(rows)
 
 	outputPath := filepath.Join(findSourceDir(), outputFileName)
 	if err := os.WriteFile(outputPath, []byte(table), 0o644); err != nil {
 		log.Fatalf("error os.WriteFile: %v", err)
 	}
 	log.Printf("wrote %v", outputPath)
+}
+
+// getSkippedBonusClasses are the bonus attacks left out of the note of a row.
+func getSkippedBonusClasses(row logic.Row) []logic.ArmorClass {
+	skipped := []logic.ArmorClass{logic.ArmorClassSpearmen}
+	for _, label := range bonusAttackColumnClasses {
+		skipped = append(skipped, label.Class)
+	}
+	if checkIsMountedCrossbowman(row.Unit.ID) {
+		skipped = append(skipped, logic.ArmorClassInfantry)
+	}
+	return skipped
+}
+
+// formatCranequinsNote is the one line for the Cranequins bonus attack vs Infantry,
+// instead of the same note on each Mounted Crossbowman row that has it.
+func formatCranequinsNote(rows []logic.Row) string {
+	var civilizations []string
+	var amount float64
+	for _, row := range rows {
+		if bonus := row.Unit.Attacks[logic.ArmorClassInfantry]; checkIsMountedCrossbowman(row.Unit.ID) && bonus > 0 {
+			civilizations = append(civilizations, row.Civilization)
+			amount = bonus
+		}
+	}
+	if len(civilizations) == 0 {
+		return ""
+	}
+	slices.Sort(civilizations)
+	return fmt.Sprintf("\nCranequins: Mounted Crossbowman bonus attack %v vs Infantry, for the %v.\n",
+		amount, strings.Join(civilizations, ", "))
+}
+
+// checkIsMountedCrossbowman is true for both units of the Mounted Crossbowman line.
+func checkIsMountedCrossbowman(id logic.UnitID) bool {
+	return id == logic.MountedCrossbowman || id == logic.HeavyMountedCrossbowman
+}
+
+// newCriterionByMountedCrossbowman uses the mountedCrossbowman criterion for a Mounted Crossbowman row,
+// and the criterion for the others, e.g. the Castle Age score vs the standard of each unit,
+// so the Mounted Crossbowman loses for a missing upgrade, not for being a Mounted Crossbowman.
+func newCriterionByMountedCrossbowman(criterion logic.Criterion, mountedCrossbowman logic.Criterion) logic.Criterion {
+	return logic.Criterion{
+		Name: criterion.Name,
+		Value: func(row logic.Row) float64 {
+			if checkIsMountedCrossbowman(row.Unit.ID) {
+				return mountedCrossbowman.Value(row)
+			}
+			return criterion.Value(row)
+		},
+		IsHigherBetter: criterion.IsHigherBetter,
+	}
 }
 
 // findSourceDir is the directory of this source file,

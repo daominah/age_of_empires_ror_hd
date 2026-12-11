@@ -490,6 +490,10 @@ var TechnologyEffects = map[TechID]Effect{
 		{SetAttribute, MagyarHuszar, AnyClass, AttributeFoodCost, 80},
 		{SetAttribute, EliteMagyarHuszar, AnyClass, AttributeFoodCost, 80},
 	}, IsUniqueTechnology: true},
+	OrdonnanceCompanies: {EffectID: 1496, Name: "Ordonnance Companies", Commands: []EffectCommand{
+		{MultiplyAttribute, MountedCrossbowman, AnyClass, AttributeGoldCost, 0.6},
+		{MultiplyAttribute, HeavyMountedCrossbowman, AnyClass, AttributeGoldCost, 0.6},
+	}, IsUniqueTechnology: true},
 	Kshatriyas: {EffectID: 854, Name: "Kshatriyas", Commands: []EffectCommand{
 		{MultiplyAttribute, AnyUnit, ClassCavalry, AttributeFoodCost, 0.75},
 		{MultiplyAttribute, AnyUnit, ClassArcher, AttributeFoodCost, 0.75},
