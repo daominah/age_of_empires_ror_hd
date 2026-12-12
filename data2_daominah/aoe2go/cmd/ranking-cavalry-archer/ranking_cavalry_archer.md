@@ -30,7 +30,7 @@
 | 28 | Varangians   | Heavy Mounted Crossbowman | -0.58 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 85  | 2+3    | 0+4    | 10        | 40w 65g  | 1.38  |      |
 | 29 | Khmer        | Heavy Cavalry Archer      | -0.74 | 4+3   | 7+4               |                      | 2      | 0.9      | 5           | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.54  |      |
 | 30 | Goths        | Heavy Cavalry Archer      | -1.23 | 4+3   | 7+4               |                      | 2      | 0.9      | 5           | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
-| 31 | Sicilians    | Heavy Mounted Crossbowman | -1.34 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 75  | 2+2    | 0+2    | 7         | 40w 65g  | 1.38  | [18] |
+| 31 | Sicilians    | Heavy Mounted Crossbowman | -1.29 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 75  | 2+2    | 0+2    | 9         | 40w 65g  | 1.38  | [18] |
 | 32 | Koreans      | Heavy Cavalry Archer      | -1.36 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+3    | 0+4    | 7         | 20w 60g  | 1.54  | [19] |
 | 33 | Burmese      | Elite Arambai             | -1.43 | 5+0   | 14+0              | +2 vs Ram            | 2      | 0.6      | 8           | 85  | 0+2    | 2+3    | 11        | 75w 60g  | 1.43  |      |
 | 34 | Persians     | Heavy Cavalry Archer      | -1.68 | 4+2   | 7+3               |                      | 1.8    | 0.9      | 4.44        | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.54  | [20] |

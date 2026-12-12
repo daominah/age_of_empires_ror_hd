@@ -91,8 +91,10 @@ const (
 	ClassCavalry       UnitClass = 12 // e.g. Knight, the scout line after the Scout Cavalry
 	ClassConquistador  UnitClass = 23 // the Conquistador, a mounted hand cannoneer
 	ClassWall          UnitClass = 27 // the Palisade, Stone and Fortified Walls
+	ClassPetard        UnitClass = 35 // e.g. Petard, Flaming Camel
 	ClassCavalryArcher UnitClass = 36
 	ClassGate          UnitClass = 39 // the Gate and the Palisade Gate
+	ClassHandCannoneer UnitClass = 44 // e.g. Hand Cannoneer, Janissary
 	ClassScoutCavalry  UnitClass = 47 // the Scout Cavalry only, the effects repeat their cavalry commands for it
 	ClassTower         UnitClass = 52 // e.g. Watch Tower, Keep, the effects repeat their building commands for it
 )
@@ -903,8 +905,15 @@ var CivilizationBonusEffects = map[CivilizationID][]Effect{
 	},
 	Sicilians: {
 		{EffectID: 796, Name: "C-Bonus, Bonus damage resistance", Commands: []EffectCommand{
-			{SetAttribute, AnyUnit, ClassCavalry, AttributeBonusDamageResistance, 0.4},
+			// the Warrior Priest command of this effect is left out, as no ranking covers it
 			{SetAttribute, AnyUnit, ClassArcher, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassPetard, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassInfantry, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassCavalryArcher, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassScoutCavalry, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassCavalry, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassHandCannoneer, AttributeBonusDamageResistance, 0.4},
+			{SetAttribute, AnyUnit, ClassConquistador, AttributeBonusDamageResistance, 0.4},
 		}},
 	},
 	Teutons: {
