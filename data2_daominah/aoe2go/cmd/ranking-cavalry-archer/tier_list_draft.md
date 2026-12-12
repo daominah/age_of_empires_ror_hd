@@ -1,6 +1,6 @@
 # Cavalry Archers tier list
 
-## Best
+## Outstanding
 
 - Mongols: Mangudai
 - Magyars
@@ -8,6 +8,7 @@
 - Tatars
 - Spanish: Conquistador
 - Mapuche: Bolas Rider
+- Saracens: Mameluke
 
 ## Strong
 
@@ -17,25 +18,20 @@
 - Mongols
 - Turks
 - Japanese
-- Saracens: Mameluke
 - Varangians: Jarl
 - Cumans: Kipchak
 - Wei: Xianbei Raider
+- Jurchens
 
-## Standard  Cavalry Archer
+## Standard
 
 - Saracens
-
-## Good bonus  missing tech
-
-- Jurchens
-- Georgians
-- Khitans
-
-## Standard MountedXBow  or almost Standard CA
-
 - Danes: Heavy Mounted Crossbowman
 - Saxons: Heavy Mounted Crossbowman
+
+## Almost Standard CA
+
+- Georgians
 - Bulgarians
 - Vietnamese
 - Lithuanians
@@ -45,15 +41,16 @@
 ## Weak bonus  and/or missing tech
 
 - Varangians: Heavy Mounted Crossbowman
-- Burmese: Arambai
+- Khitans
 - Khmer
+- Burmese: Arambai
+- Sicilians: Heavy Mounted Crossbowman
 - Goths
 - Koreans
 - Persians
-- Sicilians: Heavy Mounted Crossbowman
 - Franks: Heavy Mounted Crossbowman
-- Portuguese: Mounted Crossbowman
 - Spanish: Heavy Mounted Crossbowman
+- Portuguese: Mounted Crossbowman
 
 ## Castle Age playable  bad future
 

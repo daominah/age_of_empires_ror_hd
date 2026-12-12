@@ -26,36 +26,36 @@
 | 24 | Berbers      | Heavy Cavalry Archer      | -0.49 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
 | 25 | Hindustanis  | Heavy Cavalry Archer      | -0.49 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
 | 26 | Lithuanians  | Heavy Cavalry Archer      | -0.49 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
-| 27 | Khitans      | Heavy Cavalry Archer      | -0.54 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+4    | 0+6    | 9         | 40w 60g  | 1.54  | [17] |
-| 28 | Varangians   | Heavy Mounted Crossbowman | -0.58 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 85  | 2+3    | 0+4    | 10        | 40w 65g  | 1.38  |      |
+| 27 | Varangians   | Heavy Mounted Crossbowman | -0.58 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 85  | 2+3    | 0+4    | 10        | 40w 65g  | 1.38  |      |
+| 28 | Khitans      | Heavy Cavalry Archer      | -0.69 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+4    | 0+6    | 9         | 40w 60g  | 1.54  | [17] |
 | 29 | Khmer        | Heavy Cavalry Archer      | -0.74 | 4+3   | 7+4               |                      | 2      | 0.9      | 5           | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.54  |      |
 | 30 | Goths        | Heavy Cavalry Archer      | -1.23 | 4+3   | 7+4               |                      | 2      | 0.9      | 5           | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
 | 31 | Sicilians    | Heavy Mounted Crossbowman | -1.29 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 75  | 2+2    | 0+2    | 9         | 40w 65g  | 1.38  | [18] |
 | 32 | Koreans      | Heavy Cavalry Archer      | -1.36 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+3    | 0+4    | 7         | 20w 60g  | 1.54  | [19] |
-| 33 | Burmese      | Elite Arambai             | -1.43 | 5+0   | 14+0              | +2 vs Ram            | 2      | 0.6      | 8           | 85  | 0+2    | 2+3    | 11        | 75w 60g  | 1.43  |      |
-| 34 | Persians     | Heavy Cavalry Archer      | -1.68 | 4+2   | 7+3               |                      | 1.8    | 0.9      | 4.44        | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.54  | [20] |
-| 35 | Spanish      | Heavy Mounted Crossbowman | -1.7  | 4+3   | 8+4               |                      | 2.25   | 1        | 5.33        | 75  | 2+3    | 0+4    | 9         | 40w 65g  | 1.38  | [21] |
+| 33 | Burmese      | Elite Arambai             | -1.43 | 5+0   | 14+0              | +2 vs Ram            | 2      | 0.6      | 8           | 85  | 0+2    | 2+3    | 11        | 75w 60g  | 1.43  | [20] |
+| 34 | Persians     | Heavy Cavalry Archer      | -1.68 | 4+2   | 7+3               |                      | 1.8    | 0.9      | 4.44        | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.54  | [21] |
+| 35 | Spanish      | Heavy Mounted Crossbowman | -1.7  | 4+3   | 8+4               |                      | 2.25   | 1        | 5.33        | 75  | 2+3    | 0+4    | 9         | 40w 65g  | 1.38  | [22] |
 | 36 | Chinese      | Cavalry Archer            | -1.77 | 4+3   | 6+4               |                      | 1.8    | 0.91     | 4.44        | 70  | 0+3    | 0+4    | 8         | 40w 60g  | 1.54  |      |
 | 37 | Portuguese   | Mounted Crossbowman       | -1.79 | 4+3   | 7+4               |                      | 2.25   | 0.91     | 4.44        | 65  | 2+3    | 0+4    | 8         | 40w 52g  | 1.38  |      |
-| 38 | Shu          | Heavy Cavalry Archer      | -1.79 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+3    | 0+4    | 7         | 40w 60g  | 1.54  | [22] |
+| 38 | Shu          | Heavy Cavalry Archer      | -1.79 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+3    | 0+4    | 7         | 40w 60g  | 1.54  | [23] |
 | 39 | Byzantines   | Heavy Cavalry Archer      | -1.89 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+3    | 0+4    | 7         | 40w 60g  | 1.54  |      |
 | 40 | Ethiopians   | Heavy Cavalry Archer      | -1.89 | 4+3   | 7+4               |                      | 1.8    | 0.9      | 5.56        | 60  | 1+3    | 0+4    | 7         | 40w 60g  | 1.54  |      |
-| 41 | Poles        | Heavy Mounted Crossbowman | -2.03 | 4+3   | 8+4               |                      | 2.25   | 1        | 5.33        | 75  | 2+2    | 0+2    | 7         | 40w 65g  | 1.38  | [23] |
-| 42 | Franks       | Heavy Mounted Crossbowman | -2.11 | 4+3   | 8+3               |                      | 2.5    | 1        | 4           | 66  | 2+2    | 0+2    | 6         | 40w 39g  | 1.38  | [24] |
+| 41 | Poles        | Heavy Mounted Crossbowman | -2.03 | 4+3   | 8+4               |                      | 2.25   | 1        | 5.33        | 75  | 2+2    | 0+2    | 7         | 40w 65g  | 1.38  | [24] |
+| 42 | Franks       | Heavy Mounted Crossbowman | -2.11 | 4+3   | 8+3               |                      | 2.5    | 1        | 4           | 66  | 2+2    | 0+2    | 6         | 40w 39g  | 1.38  | [25] |
 | 43 | Burmese      | Heavy Cavalry Archer      | -2.16 | 4+3   | 7+4               |                      | 2      | 0.9      | 5           | 80  | 1+2    | 0+3    | 8         | 40w 60g  | 1.54  |      |
-| 44 | Britons      | Heavy Mounted Crossbowman | -2.35 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 55  | 2+3    | 0+4    | 7         | 40w 65g  | 1.38  | [25] |
+| 44 | Britons      | Heavy Mounted Crossbowman | -2.35 | 4+4   | 8+4               |                      | 2.5    | 1        | 4.8         | 55  | 2+3    | 0+4    | 7         | 40w 65g  | 1.38  | [26] |
 | 45 | Armenians    | Cavalry Archer            | -2.41 | 4+3   | 6+4               |                      | 2      | 0.91     | 4           | 70  | 0+3    | 0+4    | 8         | 40w 60g  | 1.54  |      |
-| 46 | Italians     | Mounted Crossbowman       | -2.57 | 4+3   | 7+4               |                      | 2.25   | 0.91     | 4.44        | 65  | 2+3    | 0+4    | 8         | 40w 65g  | 1.38  | [26] |
+| 46 | Italians     | Mounted Crossbowman       | -2.57 | 4+3   | 7+4               |                      | 2.25   | 0.91     | 4.44        | 65  | 2+3    | 0+4    | 8         | 40w 65g  | 1.38  | [27] |
 | 47 | Wu           | Cavalry Archer            | -2.64 | 4+3   | 6+4               |                      | 2      | 0.91     | 4           | 70  | 0+2    | 0+2    | 7         | 40w 60g  | 1.54  |      |
-| 48 | Cumans       | Heavy Cavalry Archer      | -2.99 | 4+2   | 7+3               |                      | 1.8    | 0.9      | 4.44        | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.62  | [27] |
+| 48 | Cumans       | Heavy Cavalry Archer      | -2.99 | 4+2   | 7+3               |                      | 1.8    | 0.9      | 4.44        | 80  | 1+4    | 0+6    | 12        | 40w 60g  | 1.62  | [28] |
 | 49 | Malay        | Cavalry Archer            | -3.05 | 4+3   | 6+4               |                      | 1.8    | 0.91     | 4.44        | 50  | 0+3    | 0+4    | 6         | 40w 60g  | 1.54  |      |
 | 50 | Malians      | Heavy Cavalry Archer      | -3.62 | 4+2   | 7+3               |                      | 1.8    | 0.9      | 4.44        | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
 | 51 | Romans       | Heavy Cavalry Archer      | -4.26 | 4+2   | 7+3               |                      | 2      | 0.9      | 4           | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
 | 52 | Slavs        | Heavy Cavalry Archer      | -4.26 | 4+2   | 7+3               |                      | 2      | 0.9      | 4           | 80  | 1+3    | 0+4    | 9         | 40w 60g  | 1.54  |      |
 | 53 | Bohemians    | Mounted Crossbowman       | -4.44 | 4+3   | 7+4               |                      | 2.5    | 0.91     | 4           | 45  | 2+3    | 0+4    | 5         | 40w 65g  | 1.38  |      |
-| 54 | Burgundians  | Mounted Crossbowman       | -4.51 | 4+3   | 7+4               |                      | 2.5    | 0.91     | 4           | 45  | 2+2    | 0+2    | 5         | 40w 65g  | 1.38  | [28] |
+| 54 | Burgundians  | Mounted Crossbowman       | -4.51 | 4+3   | 7+4               |                      | 2.5    | 0.91     | 4           | 45  | 2+2    | 0+2    | 5         | 40w 65g  | 1.38  | [29] |
 | 55 | Vikings      | Mounted Crossbowman       | -5.57 | 4+3   | 7+4               |                      | 2.5    | 0.91     | 4           | 45  | 2+3    | 0+4    | 5         | 40w 65g  | 1.25  |      |
-| 56 | Teutons      | Heavy Mounted Crossbowman | -6.16 | 4+2   | 8+3               |                      | 2.5    | 1        | 4           | 75  | 2+3+2  | 0+4    | 9         | 40w 65g  | 1.25  | [29] |
+| 56 | Teutons      | Heavy Mounted Crossbowman | -6.16 | 4+2   | 8+3               |                      | 2.5    | 1        | 4           | 75  | 2+3+2  | 0+4    | 9         | 40w 65g  | 1.25  | [30] |
 | 57 | Celts        | Heavy Mounted Crossbowman | -6.66 | 4+2   | 8+3               |                      | 2.5    | 1        | 4           | 55  | 2+3    | 0+4    | 7         | 40w 65g  | 1.38  |      |
 
 - [1] Berbers Elite Camel Archer: regeneration 15 HP per minute after Maghrebi Camels
@@ -77,15 +77,16 @@
 - [17] Khitans Heavy Cavalry Archer: Heavy Cavalry Archer upgrade 450f 250g instead of 900f 500g; Heavy Cavalry Archer upgrade available in the Castle Age
 - [18] Sicilians Heavy Mounted Crossbowman: bonus damage taken -40%
 - [19] Koreans Heavy Cavalry Archer: Padded Archer Armor free instead of 100f, Leather Archer Armor free instead of 150f 150g, Ring Archer Armor free instead of 250f 250g
-- [20] Persians Heavy Cavalry Archer: Parthian Tactics available in the Castle Age
-- [21] Spanish Heavy Mounted Crossbowman: Fletching 100f instead of 100f 50g, Bodkin Arrow 200f instead of 200f 100g, Bracer 300f instead of 300f 200g, Leather Archer Armor 150f instead of 150f 150g, Ring Archer Armor 250f instead of 250f 250g
-- [22] Shu Heavy Cavalry Archer: Fletching 75f 38g instead of 100f 50g, Bodkin Arrow 150f 75g instead of 200f 100g, Bracer 225f 150g instead of 300f 200g, Padded Archer Armor 75f instead of 100f, Leather Archer Armor 113f 113g instead of 150f 150g, Ring Archer Armor 188f 188g instead of 250f 250g, Thumb Ring 225f 188w instead of 300f 250w, Heavy Cavalry Archer upgrade 675f 375g instead of 900f 500g
-- [23] Poles Heavy Mounted Crossbowman: Bloodlines 75f 100g instead of 150f 100g
-- [24] Franks Heavy Mounted Crossbowman: base cost 40w 65g, 40w 39g after Ordonnance Companies (400f 250g)
-- [25] Britons Heavy Mounted Crossbowman: trained 10% faster at the Archery Range
-- [26] Italians Mounted Crossbowman: Chemistry 225f 150g instead of 300f 200g
-- [27] Cumans Heavy Cavalry Archer: Cavalry Archer speed 1.47 in Feudal Age, 1.54 in Castle Age, Heavy Cavalry Archer speed 1.62 in Imperial Age; trained 100% faster after Steppe Husbandry
-- [28] Burgundians Mounted Crossbowman: Husbandry 75f instead of 150f
-- [29] Teutons Heavy Mounted Crossbowman: Mounted Crossbowman melee armor 5 in Castle Age, Heavy Mounted Crossbowman melee armor 7 in Imperial Age
+- [20] Burmese Elite Arambai: missed projectiles deal 100% damage too
+- [21] Persians Heavy Cavalry Archer: Parthian Tactics available in the Castle Age
+- [22] Spanish Heavy Mounted Crossbowman: Fletching 100f instead of 100f 50g, Bodkin Arrow 200f instead of 200f 100g, Bracer 300f instead of 300f 200g, Leather Archer Armor 150f instead of 150f 150g, Ring Archer Armor 250f instead of 250f 250g
+- [23] Shu Heavy Cavalry Archer: Fletching 75f 38g instead of 100f 50g, Bodkin Arrow 150f 75g instead of 200f 100g, Bracer 225f 150g instead of 300f 200g, Padded Archer Armor 75f instead of 100f, Leather Archer Armor 113f 113g instead of 150f 150g, Ring Archer Armor 188f 188g instead of 250f 250g, Thumb Ring 225f 188w instead of 300f 250w, Heavy Cavalry Archer upgrade 675f 375g instead of 900f 500g
+- [24] Poles Heavy Mounted Crossbowman: Bloodlines 75f 100g instead of 150f 100g
+- [25] Franks Heavy Mounted Crossbowman: base cost 40w 65g, 40w 39g after Ordonnance Companies (400f 250g)
+- [26] Britons Heavy Mounted Crossbowman: trained 10% faster at the Archery Range
+- [27] Italians Mounted Crossbowman: Chemistry 225f 150g instead of 300f 200g
+- [28] Cumans Heavy Cavalry Archer: Cavalry Archer speed 1.47 in Feudal Age, 1.54 in Castle Age, Heavy Cavalry Archer speed 1.62 in Imperial Age; trained 100% faster after Steppe Husbandry
+- [29] Burgundians Mounted Crossbowman: Husbandry 75f instead of 150f
+- [30] Teutons Heavy Mounted Crossbowman: Mounted Crossbowman melee armor 5 in Castle Age, Heavy Mounted Crossbowman melee armor 7 in Imperial Age
 
 Cranequins: Mounted Crossbowman bonus attack 2 vs Infantry, for the Britons, Danes, Franks, Saxons, Sicilians, Varangians.

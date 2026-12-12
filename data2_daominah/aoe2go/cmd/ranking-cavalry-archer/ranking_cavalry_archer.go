@@ -191,7 +191,7 @@ var (
 		// while the Castle Age score leaves the damage out
 		logic.Jurchens: 0.1,
 		// the Heavy Cavalry Archer upgrade is available in the Castle Age
-		logic.Khitans: 0.35,
+		logic.Khitans: 0.2,
 		// trained 25% faster, so the army grows faster
 		logic.Magyars: 0.2,
 		// Parthian Tactics in the Castle Age: +1/+2 armor earlier, good for an all-in
