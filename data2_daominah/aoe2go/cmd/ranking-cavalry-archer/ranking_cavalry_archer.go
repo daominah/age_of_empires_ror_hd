@@ -71,6 +71,9 @@ var (
 	// The Siege Ram has armor 2 vs Rams, which cancels the Elite Bolas Rider +2 vs Rams.
 	trebuchet = tree.LoadUnitUpgraded(logic.Trebuchet)
 	siegeRam  = tree.LoadUnitUpgraded(logic.SiegeRam)
+	// scorpion is the Castle Age Scorpion, the soft counter to cavalry archers behind the skirmishers,
+	// 40 HP, pierce armor 7, so an arrow of attack 8 does only 1 damage and an arrow of attack 9 does 2.
+	scorpion = tree.LoadUnitUpgraded(logic.Scorpion)
 
 	// baseline is a standard fully upgraded Heavy Cavalry Archer, the 100% of each score weight:
 	// attack 7+4, reload 1.8, range 7, speed 1.54, attack delay 0.9, 60 gold.
@@ -142,10 +145,22 @@ var (
 		// Castle Age score: a Castle Age upgrade missing or early counts again, as it lasts the whole age,
 		// capped lower when better, as a strong Castle Age unit is replaced later; the Mounted Crossbowman vs its own standard,
 		// e.g. Bloodlines missing, the Persians Parthian Tactics in the Castle Age.
+		// Worse weighs more than better: a weak Castle Age unit is rarely made, so the line never gets its Imperial Age upgrades,
+		// e.g. Bloodlines missing tells a Castle Age option from a mostly unusable line.
 		{Criterion: newCriterionByMountedCrossbowman(
 			logic.NewCriterionAtAge(logic.NewCriterionWeightedSum("Castle Age score", castleAgeBaseline, castleAgeScoreWeights), logic.CastleAge, -1),
 			logic.NewCriterionAtAge(logic.NewCriterionWeightedSum("Castle Age score", castleAgeMountedCrossbowmanBaseline, castleAgeScoreWeights), logic.CastleAge, -1),
-		), Weight: 1, Limit: 0.25, LimitIfWorse: 0.5},
+		), Weight: 1, WeightIfWorse: 2, Limit: 0.25, LimitIfWorse: 0.5},
+		// Damage vs the Scorpion in the Castle Age, vs the standard Cavalry Archer for every row,
+		// so the Mounted Crossbowman (attack 9, 2 damage per arrow) gains on the Cavalry Archer (attack 8, 1 damage).
+		// It sits outside the Castle Age score, so its cap does not cancel it;
+		// capped at the Mounted Crossbowman gain, so the strong Castle Age unique units, e.g. the Elite Mameluke melee attack,
+		// gain no more than it.
+		// A row without a Castle Age unit counts as the standard Cavalry Archer, as the Castle Age score already counts it.
+		{Criterion: logic.NewCriterionAtAge(
+			logic.NewCriterionDamagePerTwoSecondsVs(scorpion), logic.CastleAge,
+			logic.NewCriterionDamagePerTwoSecondsVs(scorpion).Value(castleAgeBaseline),
+		), Weight: 0.4, Limit: 0.6},
 	}
 	// castleAgeScoreWeights score the unit of the line in the Castle Age vs the castleAgeBaseline,
 	// or vs the castleAgeMountedCrossbowmanBaseline for the Mounted Crossbowman,
@@ -171,17 +186,20 @@ var (
 		// regeneration 14 HP per minute, free from the civilization bonus,
 		// heals the cavalry archers that survive between fights, as they rarely die in a fight they kite well;
 		// and Aznauri Cavalry population space -20%, so a bigger army.
-		logic.Georgians: 0.75,
+		logic.Georgians: 0.8,
+		// the faster attack is free from the first cavalry archer,
+		// while the Castle Age score leaves the damage out
+		logic.Jurchens: 0.1,
 		// the Heavy Cavalry Archer upgrade is available in the Castle Age
-		logic.Khitans: 0.1,
+		logic.Khitans: 0.2,
 		// trained 25% faster, so the army grows faster
 		logic.Magyars: 0.2,
 		// Parthian Tactics in the Castle Age: +1/+2 armor earlier, good for an all-in
 		logic.Persians: 1.2,
 		// +50% damage from higher elevation instead of the normal +25%,
-		// and a cavalry archer is fast enough to pick the high ground for its fights;
-		// and +2 line of sight, to spot the enemy army first while kiting.
-		logic.Tatars: 0.4,
+		// and cavalry archers can usually choose to fight from a hill while running,
+		// also +2 line of sight
+		logic.Tatars: 0.5,
 		// Conscription free, so the Archery Range works 33% faster early Imperial Age
 		logic.Vietnamese: 0.02,
 	}
@@ -190,9 +208,13 @@ var (
 		// the Conquistador skips the upgrades the standard Heavy Cavalry Archer needs,
 		// as none of them changes it: Fletching, Bodkin Arrow, Bracer, Thumb Ring, Parthian Tactics, Chemistry,
 		// about 2000 resources, which the technology saving leaves out as it counts only the cheaper upgrades.
-		logic.EliteConquistador: 0.2,
+		logic.EliteConquistador: 0.7,
 		// similar upgrades cost saving as Conquistador
-		logic.EliteArambai: 0.2,
+		logic.EliteArambai: 0.9,
+		// the Bolas Rider skips most of the upgrades the standard Heavy Cavalry Archer needs,
+		// e.g. Bloodlines, Thumb Ring, Parthian Tactics, Bracer, Husbandry, which the score counts as missing,
+		// and its bolas slows the unit it hits, which the stats leave out
+		logic.EliteBolasRider: 1.0,
 	}
 
 	// criteria sort the rows in order, the next one breaking ties of the previous.
