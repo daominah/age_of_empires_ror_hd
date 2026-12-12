@@ -32,7 +32,7 @@ const (
 
 	// The tier label column, e.g. "Standard Cavalry Archer", wrapped to fit the width.
 	tierLabelWidth    = 260
-	tierLabelFontSize = 22
+	tierLabelFontSize = 26
 
 	// A civilization cell.
 	cellWidth           = 160
