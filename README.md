@@ -12,7 +12,11 @@ click on green button `Code` then `Download ZIP` (size about 100 MB).
 
 ## Run the game
 
-* Init setup: run file `SETUP.EXE`
+* The game runs fullscreen, keeping its aspect ratio, on any display scaling.
+  On a 16:9 screen, no setup is needed: choose 1920x1080 in the game options.
+  For other resolutions, run file `SETUP.EXE` first.
+  Fullscreen comes from [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw)
+  (`ddraw.dll`, settings in `ddraw.ini`, license in `ddraw.license.txt`).
 
 * For single player, run file `empires.exe` (lowercase file name, not `EMPIRESX.EXE`),
   cheat enabled, population limit increased from 200 to 1000.
