@@ -34,6 +34,39 @@ How the Age of Empires II: Definitive Edition AI scripts work
 (the built-in Extreme AI, Immortal and Rehoboam) is in
 [data2_daominah/aoe2de_ai](data2_daominah/aoe2de_ai/how_ai_scripts_work.md).
 
+## Input lag
+
+Running this repo's Age of Empires: The Rise of Rome 1.0
+(`empires.exe` and `EMPIRESX.EXE`)
+has input lag, discovered in 2026-12, the reason is still unknown:
+
+* **Clicks are sometimes delayed or lost**, very likely when the mouse is moving.
+* **Hotkey sequences are sometimes lost**: pressing B then E to build a House
+  sometimes works, sometimes only B is received.
+  Not sure whether this is related to the mouse moving.
+
+Tried, the lag stays the same:
+
+* Windows 11 vs the latest Windows 10,
+  also on an old machine where the game ran fine for years.
+* With vs without cnc-ddraw (without it, the game also runs slower).
+* Windows 7 compatibility mode (it also breaks the picture with cnc-ddraw).
+* Mouse polling rate 500 Hz vs 125 Hz: same feeling,
+  clicks are still lost while the mouse is moving.
+* Keyboard input method: none active, US English layout only.
+
+Same machine, same inputs in Age of Empires II: Definitive Edition (fullscreen),
+started while `empires.exe` was still running:
+building a House with B then E and right clicking around the Town Center work without a problem.
+So the mouse and the keyboard are fine,
+the problem is in how this old game receives its inputs.
+
+Main suspect, with low certainty:
+a recent Windows update changed how Windows passes inputs to old games,
+on both Windows 10 and Windows 11.
+To verify, test on an old Windows 10 version that was never updated, or on Windows 7.
+Other causes are still open to try and verify.
+
 ## AoE version detail
 
 The game version is The Rise of Rome 1.0.
