@@ -24,62 +24,23 @@ Convert a file to MP3:
 
 ## Script: convert all files
 
-Open PowerShell in the root of this repo, then paste the two blocks below.
-Nothing needs to be installed or downloaded by hand.
+High-level steps, for a human or an AI agent to follow:
 
-Block 1 downloads the tools to `midi_to_mp3` in your user folder,
-about 160 MB, only needed once:
+- Get the tools, portable versions are enough, no install needed:
+  - The same SoundFont as above.
+  - [FluidSynth](https://github.com/FluidSynth/fluidsynth/releases):
+    turns MIDI into WAV, using the SoundFont.
+  - [FFmpeg](https://ffmpeg.org/download.html): turns WAV into MP3.
+- For each MIDI file in [sound](../../sound):
+  - Render it to WAV with FluidSynth: sample rate 48000 Hz, gain 0.25.
+  - Encode the WAV to MP3 with FFmpeg: bitrate 128 kb/s.
+  - Delete the WAV, it is about 10 times larger than the MP3.
+- Check the result: every MIDI file has an MP3, `music{n}` tracks are 2 to 4 minutes long.
 
-- [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS): the SoundFont.
-- [FluidSynth](https://github.com/FluidSynth/fluidsynth): turns MIDI into WAV.
-- [FFmpeg](https://github.com/GyanD/codexffmpeg): turns WAV into MP3.
+Notes:
 
-```powershell
-$dir = "$HOME\midi_to_mp3"
-New-Item -ItemType Directory -Force $dir | Out-Null
-
-function Get-CheckedFile($url, $sha256, $file) {
-    curl.exe -fL --retry 5 -o $file $url
-    if ((Get-FileHash $file).Hash -ne $sha256) { throw "Bad download: $file" }
-}
-
-Get-CheckedFile `
-    "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/684543d5e5efaef08d02be50dcda8d552478fa60/GeneralUser-GS.sf2" `
-    "9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe" `
-    "$dir\GeneralUser-GS.sf2"
-Get-CheckedFile `
-    "https://github.com/FluidSynth/fluidsynth/releases/download/v2.6.4/fluidsynth-v2.6.4-win10-x64-cpp11.zip" `
-    "c61d0a5df1228b67efed6d7265ca51075153f6d7edb5d38bbb5fc4b806282ac4" `
-    "$dir\fluidsynth.zip"
-Get-CheckedFile `
-    "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip" `
-    "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd" `
-    "$dir\ffmpeg.zip"
-Expand-Archive -Force "$dir\fluidsynth.zip" $dir
-Expand-Archive -Force "$dir\ffmpeg.zip" $dir
-```
-
-Block 2 converts the music, about one minute.
-The MP3 files are written to `midi_to_mp3\mp3` in your user folder:
-
-```powershell
-$dir = "$HOME\midi_to_mp3"
-$fluidsynth = "$dir\fluidsynth-v2.6.4-win10-x64-cpp11\bin\fluidsynth.exe"
-$ffmpeg = "$dir\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe"
-$soundFont = "$dir\GeneralUser-GS.sf2"
-
-New-Item -ItemType Directory -Force "$dir\mp3" | Out-Null
-foreach ($midi in Get-ChildItem "sound\music*.mid") {
-    $wav = "$dir\mp3\$($midi.BaseName).wav"
-    $mp3 = "$dir\mp3\$($midi.BaseName).mp3"
-    & $fluidsynth -ni -q -g 0.25 -r 48000 -F $wav $soundFont $midi.FullName
-    & $ffmpeg -loglevel error -y -i $wav -b:a 128k $mp3
-    Remove-Item $wav
-}
-```
-
-- **Running block 2 again overwrites the MP3 files.**
-- **Volume** is `-g 0.25`: a much higher value distorts the loudest tracks.
-- **128 kb/s is enough**: the 16 tracks take about 47 MB in total,
+- **Use the same gain for all tracks**, so quiet tracks stay quieter than loud ones.
+  A gain much higher than 0.25 distorts the loudest tracks.
+- **128 kb/s is enough**: `music1` to `music16` take about 47 MB in total,
   256 kb/s doubles the size for a difference that is hard to hear.
-- To convert the other three files too, change `music*.mid` to `*.mid`.
+- **Write the MP3 files outside this repo**, the game only needs the MIDI files.
