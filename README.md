@@ -33,6 +33,8 @@ Guides on how to edit computer player behavior are in the directory
 How the Age of Empires II: Definitive Edition AI scripts work
 (the built-in Extreme AI, Immortal and Rehoboam) is in
 [data2_daominah/aoe2de_ai](data2_daominah/aoe2de_ai/how_ai_scripts_work.md).
+How to play the MIDI game music or convert it to MP3 is in
+[data2_daominah/doc/midi_to_mp3.md](data2_daominah/doc/midi_to_mp3.md).
 
 ## Input lag
 
